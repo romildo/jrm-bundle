@@ -1,0 +1,39 @@
+\documentclass{article}
+
+% 1. Load the package
+\usepackage{jrm-mintedbox}
+
+% 2. (Optional) Override the default colors to match your document theme
+\colorlet{jrmcodebg}{green!8}
+\colorlet{jrmcodeframe}{green!90}
+
+% 3. Declare the languages you need for this specific document
+\DeclareMintedBox{haskell}
+\DeclareMintedBox{c}[colback=blue!5]
+\DeclareMintedBox{tex}[unbreakable]
+
+
+\begin{document}
+
+\begin{haskellcode}[escapeinside=!!, linenos=true, autogobble=false]
+        let result = !\underline{abs 10}! - 20
+        in print result :: IO ()
+\end{haskellcode}
+
+\begin{ccode}
+          int f(double x) {
+            int y = floor(x);
+            int z = ceil(x);
+            return x + y;
+          }
+\end{ccode}
+
+\begin{ccode}[colback=red!8]
+  int my_function(double x) {
+    return round(2 * x + 1)
+  }
+\end{ccode}
+
+\texfile[colframe=red, fontsize=\footnotesize]{test-mintedbox.tex}
+
+\end{document}

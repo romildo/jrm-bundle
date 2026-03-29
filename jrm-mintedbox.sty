@@ -1,0 +1,86 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-mintedbox}[2026/03/29 v1.0 TColorBox wrapper for Minted]
+
+% ==============================================================================
+% DEPENDENCIES
+% ==============================================================================
+\RequirePackage{xcolor}
+\RequirePackage{minted}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{minted, skins, breakable, hooks}
+
+% ==============================================================================
+% COLOR DEFINITIONS
+% ==============================================================================
+% Define default colors that the user can override in their main document
+% using \colorlet{jrmcodebg}{newcolor}
+\colorlet{jrmcodebg}{black!5}
+\colorlet{jrmcodeframe}{black!60}
+
+% ==============================================================================
+% TCOLORBOX STYLE SETUP
+% ==============================================================================
+\tcbset{
+  % Minted Option Forwarding Shortcuts
+  % These catch keys like [escapeinside=!!] and safely append them to minted
+  escapeinside/.style={minted options app={escapeinside=#1}},
+  linenos/.style={minted options app={linenos=#1}},
+  mathescape/.style={minted options app={mathescape=#1}},
+  fontsize/.style={minted options app={fontsize=#1}},
+  autogobble/.style={minted options app={autogobble=#1}},
+  %
+  bgcolor/.style={colback=#1},
+  %
+  % The Master Style for all code boxes
+  jrmcodebox/.style={
+    enhanced,
+    breakable,
+    colback=jrmcodebg,% Your custom background
+    colframe=jrmcodeframe,% Your border color
+    boxrule=0.5pt,% Border thickness
+    arc=3pt,% Rounded corners
+    left=2mm, right=2mm, top=2mm, bottom=2mm,% Padding
+    listing only,% Don't try to compile the code as LaTeX!
+    minted options={autogobble, tabsize=2} % Base default global minted options
+  }
+}
+
+% Global Minted configuration for inline code
+% Ensures inline snippets don't get awkward background boxes
+\setmintedinline{bgcolor=none}
+
+% ==============================================================================
+% GENERATOR MACRO
+% ==============================================================================
+% Usage: \DeclareMintedBox{language}[optional tcolorbox/minted keys]
+% Example: \DeclareMintedBox{haskell} generates:
+%   1. \begin{haskellcode}[options] ... \end{haskellcode}
+%   2. \haskellfile[options]{filename}
+%   3. \haskellinline|code|
+% Note: Do not use special characters in the language name (e.g., use 'cpp' not 'c++')
+% 'm' means mandatory brace argument, 'O{}' means optional bracket argument (default empty)
+\NewDocumentCommand{\DeclareMintedBox}{ m O{} }{%
+  %
+  % 1. Create the block environment
+  \newtcblisting{#1code}[1][]{%
+    jrmcodebox,           % Load the master defaults
+    minted language=#1,   % Set the syntax language
+    #2,                   % Apply the language-specific defaults (e.g., colback=blue!5)
+    ##1                   % Apply any instance-specific overrides passed in the document
+  }%
+  %
+  % 2. Create the file input command
+  % \expandafter is needed to build the macro name
+  \expandafter\newtcbinputlisting\expandafter{\csname #1file\endcsname}[2][]{%
+    jrmcodebox,
+    minted language=#1,
+    listing file={##2},
+    #2,
+    ##1
+  }%
+  %
+  % 3. Create the inline command (delegated directly to minted)
+  \newmintinline{#1}{}%
+}
+
+\endinput
