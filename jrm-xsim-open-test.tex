@@ -1,0 +1,97 @@
+\documentclass[11pt,oneside]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{lipsum}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+
+\usepackage[within=auto,theme=default]{jrm-xsim-open}
+
+\begin{document}
+
+\tableofcontents
+
+\chapter{Demonstration}
+
+This document demonstrates the \texttt{jrm-xsim-open} package.
+
+\begin{exercise}[subtitle={Correcting indentation}]
+The code below is functionally correct, but badly indented, which causes
+a compilation error due to the layout rule. Fix the indentation so that the
+program works.
+
+\begin{tcolorbox}[breakable, colback=black!3, colframe=black!25, title=Inner breakable box]
+\ttfamily
+raizes a b c =\\
+\quad let delta = b\^{}2 - 4*a*c\\
+\quad x1 = (-b + sqrt delta) / (2*a)\\
+\qquad x2 = (-b - sqrt delta) / (2*a)\\
+\quad in (x1, x2)
+\end{tcolorbox}
+
+\lipsum[2]
+\end{exercise}
+
+\begin{solution}
+One possible correction is:
+\[
+  \begin{array}{l}
+  \texttt{raizes a b c =}\\
+  \texttt{\ \ let delta = b\^{}2 - 4*a*c}\\
+  \texttt{\ \ \ \ x1 = (-b + sqrt delta) / (2*a)}\\
+  \texttt{\ \ \ \ x2 = (-b - sqrt delta) / (2*a)}\\
+  \texttt{\ \ in (x1, x2)}
+  \end{array}
+\]
+
+\lipsum[3-4]
+\end{solution}
+
+{\jrmxsimsetup{marker-anchor=body,theme=gray}
+\begin{exercise}[subtitle={Body-anchored marker demo}]
+This exercise uses a local setup so the marker is tucked into the body
+indent instead of starting at the ambient text edge.
+
+\lipsum[5]
+\end{exercise}
+}
+
+\begin{exercise}[appearance={theme=warm},subtitle={Metric relations in a triangle}]
+Let \(a\), \(b\), and \(c\) be the sides of a triangle. Define a function that computes
+its area from metric relations, introducing intermediate names for
+\(\cos \alpha\), \(\sin \alpha\), and \(h\).
+
+\lipsum[6-7]
+\end{exercise}
+
+\begin{solution}
+By the law of cosines,
+\[
+  \cos \alpha = \frac{b^2 + c^2 - a^2}{2bc}.
+\]
+Then
+\[
+  \sin \alpha = \sqrt{1 - \cos^2 \alpha},
+  \qquad
+  h = b \sin \alpha,
+  \qquad
+  A = \frac{ch}{2}.
+\]
+
+\begin{tcolorbox}[breakable, colback=blue!3, colframe=blue!30!black, title=Nested box inside the solution]
+This inner \texttt{tcolorbox} is allowed to be breakable because the outer
+exercise/solution style is no longer implemented as a breakable \texttt{tcolorbox}.
+\lipsum[8]
+\end{tcolorbox}
+
+\lipsum[9-10]
+\end{solution}
+
+\printsolutions
+
+\end{document}
