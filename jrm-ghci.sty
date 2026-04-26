@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{jrm-ghci}[2026/03/31 v1.0 GHCi Terminal Environment (Minted)]
+\ProvidesPackage{jrm-ghci}[2026/04/26 v1.1 GHCi Terminal Environment (Minted)]
 
 % ==============================================================================
 % DEPENDENCIES
@@ -39,11 +39,14 @@
 % ==============================================================================
 % ENVIRONMENT SETUP (TColorBox + Minted)
 % ==============================================================================
-\newtcblisting{ghci}[1][]{
+% FIX: Replaced \newtcblisting with \NewTCBListing and strictly typed the 
+% optional argument as '!O{}' to prevent the LaTeX2e parser from gobbling 
+% the leading newline and breaking minted's autogobble calculation.
+\NewTCBListing{ghci}{ !O{} }{
   listing engine=minted,
-  minted language=haskell, % Use 'text' so arbitrary console output isn't mis-highlighted
+  minted language=text, % Use 'text' so arbitrary console output isn't mis-highlighted
   minted options={
-    autogobble,    % Native autogobble!
+    autogobble=true,    % Native autogobble!
     escapeinside=@@,    % Use @@ to safely inject \prompt macros
   },
   listing only,
