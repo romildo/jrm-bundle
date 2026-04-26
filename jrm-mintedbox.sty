@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{jrm-mintedbox}[2026/03/29 v1.0 TColorBox wrapper for Minted]
+\ProvidesPackage{jrm-mintedbox}[2026/04/26 v1.1 TColorBox wrapper for Minted]
 
 % ==============================================================================
 % DEPENDENCIES
@@ -62,7 +62,8 @@
 \NewDocumentCommand{\DeclareMintedBox}{ m O{} }{%
   %
   % 1. Create the block environment
-  \newtcblisting{#1code}[1][]{%
+  %    Using \NewTCBListing with '!O{}' prevents space/newline gobbling.
+  \NewTCBListing{#1code}{ !O{} }{%
     jrmcodebox,           % Load the master defaults
     minted language=#1,   % Set the syntax language
     #2,                   % Apply the language-specific defaults (e.g., colback=blue!5)
@@ -70,8 +71,9 @@
   }%
   %
   % 2. Create the file input command
+  %    Using \NewTCBInputListing mapping standard xparse arguments (O{} m).
   % \expandafter is needed to build the macro name
-  \expandafter\newtcbinputlisting\expandafter{\csname #1file\endcsname}[2][]{%
+  \expandafter\NewTCBInputListing\expandafter{\csname #1file\endcsname}{ O{} m }{%
     jrmcodebox,
     minted language=#1,
     listing file={##2},
