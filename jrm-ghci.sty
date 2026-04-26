@@ -1,0 +1,59 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-ghci}[2026/03/31 v1.0 GHCi Terminal Environment (Minted)]
+
+% ==============================================================================
+% DEPENDENCIES
+% ==============================================================================
+\RequirePackage{xcolor}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins, breakable, minted} % Load the minted library!
+
+% ==============================================================================
+% COLOR DEFINITIONS
+% ==============================================================================
+\colorlet{jrmghcibg}{black!5}
+\colorlet{jrmghciframe}{black!60}
+\colorlet{jrmghciprompt}{blue}
+
+% ==============================================================================
+% MACROS
+% ==============================================================================
+\newcommand{\prompt}[1]{\textcolor{jrmghciprompt}{\textbf{#1}>}}
+\newcommand{\promptt}[1]{\textcolor{jrmghciprompt}{\textbf{#1}|}}
+\newcommand{\prelude}{\prompt{Prelude}}
+\newcommand{\pghci}{\prompt{ghci}}
+
+% ==============================================================================
+% PUBLIC API (The Setup Command)
+% ==============================================================================
+\RequirePackage{pgfkeys}
+
+\pgfkeys{
+ /jrmghci/.cd,
+ bgcolor/.code={\colorlet{jrmghcibg}{#1}},
+ framecolor/.code={\colorlet{jrmghciframe}{#1}},
+ promptcolor/.code={\colorlet{jrmghciprompt}{#1}},
+}
+\newcommand{\jrmghcisetup}[1]{\pgfqkeys{/jrmghci}{#1}}
+
+% ==============================================================================
+% ENVIRONMENT SETUP (TColorBox + Minted)
+% ==============================================================================
+\newtcblisting{ghci}[1][]{
+  listing engine=minted,
+  minted language=haskell, % Use 'text' so arbitrary console output isn't mis-highlighted
+  minted options={
+    autogobble,    % Native autogobble!
+    escapeinside=@@,    % Use @@ to safely inject \prompt macros
+  },
+  listing only,
+  breakable,
+  enhanced,
+  colback=jrmghcibg,
+  colframe=jrmghciframe,
+  boxrule=0.5pt,
+  top=1mm, bottom=1mm, left=2mm, right=2mm,
+  #1 % Allow users to pass extra tcolorbox options if needed
+}
+
+\endinput

@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Load the GHCi terminal package
+\usepackage{jrm-ghci}
+
+\begin{document}
+
+\section*{GHCi Package Verification}
+
+\subsection*{1. Standard Environment (No Optional Arguments)}
+
+This block omits the optional argument `[]`. In v1.0, this triggers the
+legacy \verb|\@ifnextchar| parser bug, causing the first line's indentation
+to be gobbled and breaking the minted autogobble alignment.
+
+\begin{ghci}
+  @\prelude @ let x = 10
+  @\prelude @ let y = 20
+  @\prelude @ x + y
+  30
+\end{ghci}
+
+\subsection*{2. Environment with Optional Arguments}
+
+This block includes an optional tcolorbox argument. Because the parser finds
+the \texttt{[} immediately, it does not gobble the spaces, and autogobble
+works correctly even in v1.0.
+
+\begin{ghci}[minted options={escapeinside=!!}, colback=blue!5, colframe=blue!40!black]
+    !\pghci! :t map
+    map :: (a -> b) -> [a] -> [b]
+    !\pghci! :t filter
+    filter :: (a -> Bool) -> [a] -> [a]
+\end{ghci}
+
+\end{document}
