@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{jrm-mintedbox}[2026/04/26 v1.1 TColorBox wrapper for Minted]
+\ProvidesPackage{jrm-mintedbox}[2026/04/26 v1.2 TColorBox wrapper for Minted]
 
 % ==============================================================================
 % DEPENDENCIES
@@ -18,20 +18,11 @@
 \colorlet{jrmcodeframe}{black!60}
 
 % ==============================================================================
-% TCOLORBOX STYLE SETUP
+% TCOLORBOX MASTER STYLE SETUP
 % ==============================================================================
+% We keep the master style in the global /tcb/ namespace because it has a
+% unique, safe name and tcolorbox needs to find it natively.
 \tcbset{
-  % Minted Option Forwarding Shortcuts
-  % These catch keys like [escapeinside=!!] and safely append them to minted
-  escapeinside/.style={minted options app={escapeinside=#1}},
-  linenos/.style={minted options app={linenos=#1}},
-  mathescape/.style={minted options app={mathescape=#1}},
-  fontsize/.style={minted options app={fontsize=#1}},
-  autogobble/.style={minted options app={autogobble=#1}},
-  %
-  bgcolor/.style={colback=#1},
-  %
-  % The Master Style for all code boxes
   jrmcodebox/.style={
     enhanced,
     breakable,
@@ -45,9 +36,24 @@
   }
 }
 
-% Global Minted configuration for inline code
-% Ensures inline snippets don't get awkward background boxes
-\setmintedinline{bgcolor=none}
+% ==============================================================================
+% PRIVATE NAMESPACE FOR SHORTCUT KEYS (NEW)
+% ==============================================================================
+% Instead of polluting \tcbset, we define our shortcuts in a private path.
+\pgfkeys{
+  /jrmbox/.cd,
+  .search also={/tcb}, % Fallback to standard tcolorbox keys if not found here
+  %
+  % We use absolute paths (/tcb/...) on the right side of the style definition 
+  % to guarantee these map back to the correct tcolorbox internal keys.
+  escapeinside/.style={/tcb/minted options app={escapeinside=#1}},
+  linenos/.style={/tcb/minted options app={linenos=#1}},
+  mathescape/.style={/tcb/minted options app={mathescape=#1}},
+  fontsize/.style={/tcb/minted options app={fontsize=#1}},
+  autogobble/.style={/tcb/minted options app={autogobble=#1}},
+  %
+  bgcolor/.style={/tcb/colback=#1}
+}
 
 % ==============================================================================
 % GENERATOR MACRO
@@ -66,8 +72,9 @@
   \NewTCBListing{#1code}{ !O{} }{%
     jrmcodebox,           % Load the master defaults
     minted language=#1,   % Set the syntax language
-    #2,                   % Apply the language-specific defaults (e.g., colback=blue!5)
-    ##1                   % Apply any instance-specific overrides passed in the document
+    /jrmbox/.cd,   % <--- KEY CHANGE: Switch to our private namespace before parsing user options
+    #2,            % Parse language-specific defaults via /jrmbox/
+    ##1            % Parse instance-specific overrides via /jrmbox/
   }%
   %
   % 2. Create the file input command
@@ -77,6 +84,7 @@
     jrmcodebox,
     minted language=#1,
     listing file={##2},
+    /jrmbox/.cd,   % <--- KEY CHANGE
     #2,
     ##1
   }%
