@@ -1,61 +1,67 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{jrm-ghci}[2026/04/26 v1.1 GHCi Terminal Environment (Minted)]
+\ProvidesPackage{jrm-ghci}[2026/04/26 v1.2 GHCi Terminal Environment (Minted)]
 
-% ==============================================================================
-% DEPENDENCIES
-% ==============================================================================
 \RequirePackage{xcolor}
 \RequirePackage{tcolorbox}
-\tcbuselibrary{skins, breakable, minted} % Load the minted library!
+\tcbuselibrary{skins, breakable, hooks, minted}
 
-% ==============================================================================
-% COLOR DEFINITIONS
-% ==============================================================================
+% --- Colors ---
 \colorlet{jrmghcibg}{black!5}
 \colorlet{jrmghciframe}{black!60}
 \colorlet{jrmghciprompt}{blue}
 
-% ==============================================================================
-% MACROS
-% ==============================================================================
+% --- Macros ---
 \newcommand{\prompt}[1]{\textcolor{jrmghciprompt}{\textbf{#1}>}}
 \newcommand{\promptt}[1]{\textcolor{jrmghciprompt}{\textbf{#1}|}}
 \newcommand{\prelude}{\prompt{Prelude}}
 \newcommand{\pghci}{\prompt{ghci}}
 
-% ==============================================================================
-% PUBLIC API (The Setup Command)
-% ==============================================================================
+% --- Key Setup ---
 \RequirePackage{pgfkeys}
-
 \pgfkeys{
- /jrmghci/.cd,
- bgcolor/.code={\colorlet{jrmghcibg}{#1}},
- framecolor/.code={\colorlet{jrmghciframe}{#1}},
- promptcolor/.code={\colorlet{jrmghciprompt}{#1}},
+  /jrmghci/.cd,
+  .search also={/tcb}, % Fallback to standard tcolorbox keys if not found here
+  %
+  % We use absolute paths (/tcb/...) on the right side of the style definition 
+  % to guarantee these map back to the correct tcolorbox internal keys.
+  escapeinside/.style={/tcb/minted options app={escapeinside=#1}},
+  linenos/.style={/tcb/minted options app={linenos=#1}},
+  mathescape/.style={/tcb/minted options app={mathescape=#1}},
+  fontsize/.style={/tcb/minted options app={fontsize=#1}},
+  autogobble/.style={/tcb/minted options app={autogobble=#1}},
+  %
+  bgcolor/.code={\colorlet{jrmghcibg}{#1}},
+  framecolor/.code={\colorlet{jrmghciframe}{#1}},
+  promptcolor/.code={\colorlet{jrmghciprompt}{#1}},
 }
 \newcommand{\jrmghcisetup}[1]{\pgfqkeys{/jrmghci}{#1}}
 
-% ==============================================================================
-% ENVIRONMENT SETUP (TColorBox + Minted)
-% ==============================================================================
-% FIX: Replaced \newtcblisting with \NewTCBListing and strictly typed the 
-% optional argument as '!O{}' to prevent the LaTeX2e parser from gobbling 
-% the leading newline and breaking minted's autogobble calculation.
+% --- TCOLORBOX MASTER STYLE SETUP ---
+% We keep the master style in the global /tcb/ namespace because it has a
+% unique, safe name and tcolorbox needs to find it natively.
+\tcbset{
+  jrmghcibox/.style={
+    enhanced,
+    breakable,
+    colback=jrmghcibg,% Your custom background
+    colframe=jrmghciframe,% Your border color
+    boxrule=0.5pt,% Border thickness
+    arc=3pt,% Rounded corners
+    left=2mm, right=2mm, top=1mm, bottom=1mm,% Padding
+    listing only,% Don't try to compile the code as LaTeX!
+    minted options={      % Base default global minted options
+      autogobble=true,    % Native autogobble!
+      escapeinside=@@,    % Use @@ to safely inject \prompt macros
+    },
+  }
+}
+
+% --- Environment Setup ---
 \NewTCBListing{ghci}{ !O{} }{
+  jrmghcibox,
   listing engine=minted,
   minted language=text, % Use 'text' so arbitrary console output isn't mis-highlighted
-  minted options={
-    autogobble=true,    % Native autogobble!
-    escapeinside=@@,    % Use @@ to safely inject \prompt macros
-  },
-  listing only,
-  breakable,
-  enhanced,
-  colback=jrmghcibg,
-  colframe=jrmghciframe,
-  boxrule=0.5pt,
-  top=1mm, bottom=1mm, left=2mm, right=2mm,
+  /jrmghci/.cd,   % <--- KEY CHANGE: Switch to our private namespace before parsing user options
   #1 % Allow users to pass extra tcolorbox options if needed
 }
 
