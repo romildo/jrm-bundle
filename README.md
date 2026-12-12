@@ -95,6 +95,23 @@ launcher uses a different TeX Live release, use
 
 See the [changelog](CHANGELOG.md) for recent changes.
 
+## Continuous integration
+
+Run `./scripts/check.sh` from the repository root with TeX Live 2026,
+latexmk and latexminted on your path. Each invocation builds the examples
+and guide in a fresh directory under `build/ci/`. The script also runs
+the regression suite. Compilation failures, missing PDFs, unresolved
+references and regression differences fail the check. Layout warnings and
+ChkTeX diagnostics are advisory.
+
+[LaTeX checks](.github/workflows/ci.yml) runs on pushes and pull requests
+to `main` and `devel`, every Monday and on manual dispatch. The pinned
+TeX Live 2026 build and changed-line whitespace check determine success.
+The latest TeX Live image provides an early warning of upstream changes.
+Download PDFs, logs and any regression diffs from the workflow run for
+14 days. To update the reference image, verify the release and review the
+test results before replacing its digest in the workflow.
+
 ## License
 
 Copyright © 2026 José Romildo Malaquias and contributors.
