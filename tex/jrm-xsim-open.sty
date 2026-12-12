@@ -466,7 +466,13 @@
 \keys_define:nn { xsim/solution }
   {
     appearance .code:n =
-      { \SetExerciseProperty{ jrmxsim-solution-appearance }{#1} }
+      {
+        % xsim_start_solution:nn parses keys before the template sets
+        % \ExerciseType and \ExerciseID. Capture the active pair now.
+        \exp_args:NVV \ExerciseSetProperty
+          \g_xsim_exercise_type_tl \g_xsim_exercise_id_tl
+          { jrmxsim-solution-appearance } {#1}
+      }
   }
 
 % -----------------------------------------------------------------------------
@@ -534,7 +540,7 @@
       \IfInsideSolutionTF
         { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_solution_frame_tl }
         { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_exercise_frame_tl }
-      \begin{tikzpicture}
+      \begin{tikzpicture}[trim~left=0pt,trim~right=\linewidth]
         \node
           [
             anchor = north~west,
@@ -567,7 +573,7 @@
       \IfInsideSolutionTF
         { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_solution_frame_tl }
         { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_exercise_frame_tl }
-      \begin{tikzpicture}
+      \begin{tikzpicture}[trim~left=0pt,trim~right=\linewidth]
         \draw
           [ color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl ]
           (0pt, 0pt)
@@ -595,16 +601,12 @@
     \jrmxsimtitleornament:n { \jrmxsimtitletext }%
     \par\nobreak\vspace{\l__jrmxsim_title_after_skip_tl}%
     \par
-    \group_begin:
-      \leftskip=\l__jrmxsim_body_offset_dim
-      \rightskip=0pt % Reset inherited right-side paragraph glue (e.g. ragged settings).
-      \parshape=0 % Reset inherited paragraph shaping; keep the body as a plain rectangular block.
-      \ignorespaces
+    % addmargin narrows \linewidth for nested boxes and lists while
+    % keeping the body page-breakable. Leave the right edge unchanged.
+    \begin{addmargin}[\l__jrmxsim_body_offset_dim]{0pt}
   }
   {
-      \par
-    \group_end:
-    %\nobreak\smallskip
+    \end{addmargin}
     \jrmxsimclosingrule:
     \par\addvspace{\baselineskip}%
   }

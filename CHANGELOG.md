@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed nested box widths in XSIM exercises and solutions, including
+  per-solution margin overrides and body-aligned title rules.
 - Adopted the LaTeX Project Public License 1.3c or later.
 - Moved packages to `tex/` and renamed the demonstration documents in
   `examples/`. Run latexmk from the repository root to use the local packages.

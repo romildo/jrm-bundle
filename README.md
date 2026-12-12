@@ -41,6 +41,11 @@ Fourteen.
 - Set `appearance` separately on an exercise and its solution. Keep the
   braces around a list of keys so XSIM treats it as one value.
 
+The body inset defaults to the sum of `marker-width`, `marker-gap` and
+`content-indent`. Set `appearance={left-margin=2em}` on an exercise or
+solution to override it. Nested boxes use the remaining `\linewidth` and
+keep the outer right edge. Leave their width at its default for this behavior.
+
 ## Typeset code
 
 Load `jrm-mintedbox` and put `\DeclareMintedBox{haskell}` in the preamble.
