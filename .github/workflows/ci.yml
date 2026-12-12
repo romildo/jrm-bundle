@@ -47,7 +47,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run regression tests and compile documents
-        run: docker run --rm -v "$PWD:/work" -w /work "${{ matrix.image }}" bash scripts/check.sh
+        run: docker run --rm -e GITHUB_ACTIONS=true -v "$PWD:/work" -w /work "${{ matrix.image }}" bash scripts/check.sh
       - name: Save PDFs, logs and regression differences
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

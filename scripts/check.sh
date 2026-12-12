@@ -12,6 +12,8 @@ done
 
 mkdir -p build/ci
 out=$(mktemp -d build/ci/run.XXXXXXXX)
+# Docker creates this directory as root. The host runner collects the artifacts.
+if [[ ${GITHUB_ACTIONS:-} == true ]]; then chmod 755 "$out"; fi
 echo "Build directory: $out"
 status=0
 texlua "$(kpsewhich l3build.lua)" check || status=1
