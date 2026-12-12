@@ -31,10 +31,10 @@ and XeLaTeX where supported. From the repository root, run the relevant
 commands below when the corresponding examples are present.
 
 ```sh
-latexmk -lualatex -interaction=nonstopmode -halt-on-error test-mintedbox.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error test-mintedbox.tex
-latexmk -xelatex -interaction=nonstopmode -halt-on-error test-mintedbox.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error jrm-xsim-open-test.tex
+latexmk -lualatex -interaction=nonstopmode -halt-on-error examples/jrm-mintedbox-languages.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error examples/jrm-mintedbox-languages.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error examples/jrm-mintedbox-languages.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error examples/jrm-xsim-open-themes.tex
 ```
 
 - Keep default restricted shell escape for `minted` 3. Verify fresh highlighting

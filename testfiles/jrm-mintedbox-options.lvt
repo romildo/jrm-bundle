@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-mintedbox}
+\DeclareMintedBox{haskell}[linenos=true]
+\begin{document}
+\makeatletter
+\begin{haskellcode}[mathescape=true,before upper={\xdef\savedoptions{\kvtcb@minted@options}}]
+  double x = 2*x
+\end{haskellcode}
+\START
+\TYPE{Options: \savedoptions}
+\END

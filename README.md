@@ -1,14 +1,14 @@
 # jrm-bundle
 
 Three independent LaTeX packages for teaching materials. Pick the package you
-need and put its `.sty` file beside your document, or compile one of the
+need and put its `.sty` file from [tex/](tex/) beside your document, or compile one of the
 examples from the repository root.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
-| [jrm-xsim-open](jrm-xsim-open.sty) | Exercises with open rules, numbered solutions and page references | [Exercise sheet](jrm-xsim-open-test.tex) |
-| [jrm-mintedbox](jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](test-mintedbox.tex) |
-| [jrm-ghci](jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](test-jrm-ghci.tex) |
+| [jrm-xsim-open](tex/jrm-xsim-open.sty) | Exercises with open rules, numbered solutions and page references | [Exercise sheet](examples/jrm-xsim-open-themes.tex) |
+| [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
+| [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
 
 ## Write an exercise sheet
 
@@ -53,7 +53,7 @@ double x = x + x
 ```
 
 For an interactive transcript, load `jrm-ghci` and use its `ghci`
-environment. The [transcript example](test-jrm-ghci.tex) shows prompt
+environment. The [transcript example](examples/jrm-ghci-basic.tex) shows prompt
 commands and indentation.
 
 ## Build the examples
@@ -71,14 +71,29 @@ distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
-latexmk -pdf jrm-xsim-open-test.tex
-latexmk -lualatex test-mintedbox.tex
-latexmk -lualatex test-jrm-ghci.tex
+latexmk -pdf examples/jrm-xsim-open-themes.tex
+latexmk -lualatex examples/jrm-mintedbox-languages.tex
+latexmk -lualatex examples/jrm-ghci-basic.tex
 ```
 
-For cross-engine checks, also run `latexmk -pdf test-mintedbox.tex` and
-`latexmk -xelatex test-mintedbox.tex`. See [AGENTS.md](AGENTS.md) for
+For cross-engine checks, also run `latexmk -pdf examples/jrm-mintedbox-languages.tex` and
+`latexmk -xelatex examples/jrm-mintedbox-languages.tex`. See [AGENTS.md](AGENTS.md) for
 validation steps and troubleshooting.
+
+## Development
+
+Run the commands above from the repository root. [latexmkrc](latexmkrc)
+adds `tex/` to the TeX search path for these builds.
+Build the [short guide](doc/jrm-bundle.tex) with
+`latexmk -lualatex doc/jrm-bundle.tex`.
+
+Use `examples/<package>-<feature>.tex` for standalone demonstrations.
+Put regression inputs in `testfiles/<package>-<feature>.lvt` alongside their
+expected `.tlg` output. Run `l3build check` with LuaLaTeX. If your system
+launcher uses a different TeX Live release, use
+`texlua "$(kpsewhich l3build.lua)" check` to select the active installation.
+
+See the [changelog](CHANGELOG.md) for recent changes.
 
 ## License
 

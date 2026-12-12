@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-xsim-open}
+\jrmxsimsetnumbering{section}
+\begin{document}
+\START
+\section{First}
+\stepcounter{exercise}\TYPE{First: \theexercise}
+\stepcounter{exercise}\TYPE{Next: \theexercise}
+\section{Second}
+\stepcounter{exercise}\TYPE{Reset: \theexercise}
+\END

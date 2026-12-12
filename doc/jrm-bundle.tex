@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\title{Teaching with jrm-bundle}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\noindent Copy the package you need from \texttt{tex/} into the directory
+containing your document. The code packages use minted 3 and require
+\texttt{latexminted}. Use the default restricted shell escape in TeX Live 2026.
+
+\section*{Exercises and solutions}
+Use the following preamble settings to number exercises by section.
+The appearance option below changes just one exercise.
+\begin{verbatim}
+\usepackage[within=section]{jrm-xsim-open}
+\jrmxsimsetup{theme=blue}
+\end{verbatim}
+Put the solution immediately after its exercise. Run latexmk to resolve
+the page references.
+\begin{verbatim}
+\begin{exercise}[appearance={theme=gray}]
+What is twice seven?
+\end{exercise}
+\begin{solution}
+Fourteen.
+\end{solution}
+\printsolutions
+\end{verbatim}
+
+\section*{Code listings}
+Add these two lines to the preamble.
+\begin{verbatim}
+\usepackage{jrm-mintedbox}
+\DeclareMintedBox{haskell}
+\end{verbatim}
+In the document, use
+\begin{verbatim}
+\begin{haskellcode}[linenos=true]
+double x = 2 * x
+\end{haskellcode}
+\end{verbatim}
+
+\section*{Interactive sessions}
+Load \verb|\usepackage{jrm-ghci}| to typeset a transcript.
+The delimiters around the prompt let minted process the LaTeX command.
+\begin{verbatim}
+\begin{ghci}
+  @\pghci@ double 7
+  14
+\end{ghci}
+\end{verbatim}
+\end{document}
