@@ -1,0 +1,64 @@
+name: LaTeX checks
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  schedule:
+    - cron: '23 5 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  whitespace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check changed lines
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]]; then
+            BASE=HEAD^
+          fi
+          git diff --check "$BASE" HEAD
+
+  latex:
+    name: TeX Live ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.version == 'latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '2026'
+            image: texlive/texlive@sha256:eab4fd9417b9cbbdf2bc4e74cba339b8430c74efe35232ec95eb648119ca5064
+          - version: latest
+            image: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run regression tests and compile documents
+        run: docker run --rm -e GITHUB_ACTIONS=true -v "$PWD:/work" -w /work "${{ matrix.image }}" bash scripts/check.sh
+      - name: Save PDFs, logs and regression differences
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: latex-${{ matrix.version }}
+          retention-days: 14
+          path: |
+            build/ci/**/*.pdf
+            build/ci/**/*.log
+            build/test/*.log
+            build/test/*.diff

@@ -82,6 +82,9 @@ validation steps and troubleshooting.
 
 ## Development
 
+Create short-lived branches from `main` and open pull requests against it.
+Use Git tags for releases.
+
 Run the commands above from the repository root. [latexmkrc](latexmkrc)
 adds `tex/` to the TeX search path for these builds.
 Build the [short guide](doc/jrm-bundle.tex) with
@@ -94,6 +97,26 @@ launcher uses a different TeX Live release, use
 `texlua "$(kpsewhich l3build.lua)" check` to select the active installation.
 
 See the [changelog](CHANGELOG.md) for recent changes.
+
+## Continuous integration
+
+Run `./scripts/check.sh` from the repository root with TeX Live 2026,
+latexmk and latexminted on your path. Each invocation builds the examples
+and guide in a fresh directory under `build/ci/`. The script also runs
+the regression suite. Compilation failures, missing PDFs, unresolved
+references and regression differences fail the check. Layout warnings and
+ChkTeX diagnostics are advisory.
+
+[LaTeX checks](.github/workflows/ci.yml) runs on every branch push and pull request,
+on the first day of each month at 05:23 UTC and on manual dispatch.
+New pushes cancel older push runs on the same branch. Pull requests have
+separate runs that check the proposed merge and cancel superseded runs.
+The pinned
+TeX Live 2026 build and changed-line whitespace check determine success.
+The latest TeX Live image provides an early warning of upstream changes.
+Download PDFs, logs and any regression diffs from the workflow run for
+14 days. To update the reference image, verify the release and review the
+test results before replacing its digest in the workflow.
 
 ## License
 
