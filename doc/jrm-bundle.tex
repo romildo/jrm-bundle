@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[a4paper,margin=23mm,includefoot]{geometry}
+\usepackage[a4paper,margin=23mm,top=17mm,bottom=17mm,includefoot]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{jrm-xsim-open}
@@ -58,6 +58,12 @@ stroke and \verb|marker-height| for the opening vertical line.
 Group \verb|\jrmxsimsetup{...}| in braces for local changes. The starred
 form sets global defaults. Use \verb|appearance={...}| for one exercise or
 solution. Themes include \verb|default|, \verb|gray|, \verb|blue| and \verb|warm|.
+\topic{First paragraphs and verbatim input}
+Set \verb|\jrmxsimsetup{indent-first=true}| to use the document's
+\verb|\parindent| on the first paragraph too. The default is false.
+Override it locally with \verb|appearance={indent-first=false}|.
+For \verb|lstlisting| or \verb|minted|, load \verb|\usepackage[use-files]{xsim}|
+before the style so XSIM can save and reread verbatim lines.
 \topic{Numbering and answer keys}
 In the preamble, use \verb|\jrmxsimsetnumbering{section}| for section numbering.
 The default \verb|auto| uses chapters where available. Use \verb|none| to

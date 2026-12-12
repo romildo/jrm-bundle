@@ -46,6 +46,31 @@ The body inset defaults to the sum of `marker-width`, `marker-gap` and
 solution to override it. Nested boxes use the remaining `\linewidth` and
 keep the outer right edge. Leave their width at its default for this behavior.
 
+### First paragraphs and verbatim code
+
+By default the first paragraph starts flush with the body. To follow the
+usual Brazilian Portuguese convention, use the preamble below. The first
+paragraph takes the document's `\parindent`. Set it to a nonzero length
+if your class uses zero. An explicit `\noindent` still works.
+
+~~~latex
+\usepackage[use-files]{xsim}
+\usepackage{listings}
+\usepackage{minted}
+\usepackage[indent-first=true]{jrm-xsim-open}
+~~~
+
+Use `\jrmxsimsetup{indent-first=true}` for a group or
+`appearance={indent-first=false}` for one exercise or solution.
+The setting controls prose independently of the body margin and marker.
+
+XSIM normally captures bodies as macro arguments. For verbatim environments
+such as `lstlisting` and `minted`, load XSIM with `use-files` before
+loading the style. This preserves line endings and special characters in
+separate body files, including for deferred solutions. Put each closing
+environment command on its own line. Documents without verbatim material
+can omit the first three packages above.
+
 ## Typeset code
 
 Load `jrm-mintedbox` and put `\DeclareMintedBox{haskell}` in the preamble.
@@ -69,7 +94,7 @@ distributions have not been verified.
 
 - **Exercises** require XSIM, xcolor, needspace, TikZ and, outside KOMA-Script
   classes, scrextend. The book example also uses Brazilian Portuguese Babel
-  support, geometry, microtype, amsmath, lipsum and tcolorbox.
+  support, geometry, microtype, amsmath, lipsum, tcolorbox, listings and minted 3.
 - **Code and transcripts** use xcolor, PGF, tcolorbox and minted 3.
   Install the `latexminted` helper and its Python dependencies, including
   Pygments. Keep TeX Live's default restricted shell escape enabled.
