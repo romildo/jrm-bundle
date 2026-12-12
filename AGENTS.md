@@ -1,7 +1,7 @@
 # Working on jrm-bundle
 
 Use the existing checkout. Inspect the current branch before choosing examples
-or build commands. Package sources and tests may be present only on `devel`.
+or build commands. Start new development branches from `main`.
 
 ## Verify LaTeX interfaces
 

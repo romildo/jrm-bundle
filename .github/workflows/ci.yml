@@ -2,12 +2,15 @@ name: LaTeX checks
 
 on:
   pull_request:
-    branches: [main, devel]
   push:
-    branches: [main, devel]
+    branches: ['**']
   schedule:
-    - cron: '23 5 * * 1'
+    - cron: '23 5 1 * *'
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

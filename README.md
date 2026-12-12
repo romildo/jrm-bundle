@@ -82,6 +82,9 @@ validation steps and troubleshooting.
 
 ## Development
 
+Create short-lived branches from `main` and open pull requests against it.
+Use Git tags for releases.
+
 Run the commands above from the repository root. [latexmkrc](latexmkrc)
 adds `tex/` to the TeX search path for these builds.
 Build the [short guide](doc/jrm-bundle.tex) with
@@ -104,8 +107,11 @@ the regression suite. Compilation failures, missing PDFs, unresolved
 references and regression differences fail the check. Layout warnings and
 ChkTeX diagnostics are advisory.
 
-[LaTeX checks](.github/workflows/ci.yml) runs on pushes and pull requests
-to `main` and `devel`, every Monday and on manual dispatch. The pinned
+[LaTeX checks](.github/workflows/ci.yml) runs on every branch push and pull request,
+on the first day of each month at 05:23 UTC and on manual dispatch.
+New pushes cancel older push runs on the same branch. Pull requests have
+separate runs that check the proposed merge and cancel superseded runs.
+The pinned
 TeX Live 2026 build and changed-line whitespace check determine success.
 The latest TeX Live image provides an early warning of upstream changes.
 Download PDFs, logs and any regression diffs from the workflow run for
