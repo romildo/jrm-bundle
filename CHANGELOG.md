@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added jrm-titlepage 0.2 with the command `\jrmtitlepage`. The cover
+  now renders subtitles, handles missing fields, scopes each call and
+  preserves the previous geometry and page colour.
+
 - Consolidated both XSIM packages into jrm-xsim 1.0. Install the main style
   and four template modules. Replace jrm-xsim-open with jrm-xsim and
   jrm-xsim-tcolorbox with jrm-xsim using `template=boxed`. Preload XSIM

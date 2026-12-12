@@ -207,4 +207,35 @@ answer. For a separate answer key, omit \verb|[print=true]| on the
 solutions and put \verb|\printsolutions| where the answers should appear.
 The package manual covers all four templates and lists their options.
 \examplefile{jrm-xsim-boxed}
+\newpage
+\chapterhead{jrm-titlepage}{A book cover}
+Use the following example as a separate document. It draws the cover
+and restores the margins for the first chapter.
+\begin{verbatim}
+\documentclass[oneside]{book}
+\usepackage[margin=28mm]{geometry}
+\usepackage{jrm-titlepage}
+\begin{document}
+\jrmtitlepage[
+  title={Functional Programming},
+  subtitle={An introduction with Haskell},
+  author={Ana Silva},
+  course={Computer Science},
+  namecolor=white!75!cyan,
+  date={December 2026}
+]
+\chapter{Functions}
+The identity function returns its argument.
+\end{document}
+\end{verbatim}
+\topic{Include a logo}
+Add \verb|logo={seal.pdf},| to the options to place a 2\,cm image
+above the title. Omit the key when the cover needs no logo.
+\topic{Adjust the palette}
+Use \verb|pagecolor=black| for a black cover. The course line uses
+\verb|namecolor|. All other text stays white.
+\topic{Reuse the command}
+Each call starts with fresh defaults. Omit \verb|date| for today's
+date or use \verb|date={}| to remove the line.
+\examplefile{jrm-titlepage-book}
 \end{document}
