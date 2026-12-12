@@ -10,6 +10,24 @@ examples from the repository root.
 | [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
 | [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
 
+## Reference manuals
+
+Start with the [three-page guide](doc/jrm-bundle.tex) for a working example
+of each package. The versioned manuals cover the bundle's public interfaces,
+initial values, option precedence and troubleshooting.
+
+| Manual source | What to look up |
+| --- | --- |
+| [jrm-xsim-open 0.7](doc/jrm-xsim-open.tex) | Numbering, local overrides, margin calculations, palette values and deferred solutions |
+| [jrm-mintedbox 1.2](doc/jrm-mintedbox.tex) | Generated block, file and inline commands, inherited options and box styling |
+| [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
+
+Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
+for the four PDFs. To build them locally, run `l3build doc` from the repository
+root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
+the filename you want. Keep [reference.inc](doc/reference.inc) alongside
+the manual sources. It supplies the shared page layout and build notes.
+
 ## Write an exercise sheet
 
 Save this as `example.tex` and run `latexmk -lualatex example.tex`.
@@ -133,7 +151,7 @@ See the [changelog](CHANGELOG.md) for recent changes.
 
 Run `./scripts/check.sh` from the repository root with TeX Live 2026,
 latexmk and latexminted on your path. Each invocation builds the examples
-and guide in a fresh directory under `build/ci/`. The script also runs
+and documentation in a fresh directory under `build/ci/`. The script also runs
 the regression suite. Compilation failures, missing PDFs, unresolved
 references and regression differences fail the check. Layout warnings and
 ChkTeX diagnostics are advisory.

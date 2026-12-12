@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a standalone reference manual for each package and a manuals PDF download in CI.
+
 - Added opt-in first-paragraph indentation to jrm-xsim-open 0.7 and
   restored spaces in Portuguese page references.
 - Expanded the exercise sheet with verbatim Haskell listings, deferred

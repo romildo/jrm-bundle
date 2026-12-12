@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-ghci}
+\input{reference.inc}
+\manual{jrm-ghci}{1.2}
+\begin{document}
+\sheet{Typesetting a GHCi session}
+Use the \texttt{ghci} environment to print an interactive Haskell
+transcript. Supply the input, output and prompts yourself. You can mix
+commands, type signatures, values and diagnostics in the same box.
+The package never starts GHCi.
+
+\textbf{Find it here}\quad 1 Quick start \quad 2 Prompt commands and escapes
+\quad 3 Keys and defaults
+
+\topic{Install and compile}
+\mintinfo
+
+The package uses xcolor, pgfkeys and tcolorbox with the skins, breakable,
+hooks and minted libraries. It defines no package options. You can use it
+without loading jrm-mintedbox or installing a Haskell toolchain.
+
+\topic{A complete document}
+Save this as \texttt{lesson.tex}. Between the two at signs, minted passes
+the prompt command to LaTeX. The surrounding text remains literal.
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-ghci}
+\begin{document}
+\begin{ghci}[title={A first session}]
+  @\pghci@ let double x = x + x
+  @\pghci@ double 7
+  14
+  @\pghci@ :type double
+  double :: Num a => a -> a
+\end{ghci}
+\end{document}
+\end{Code}
+\topic{Rendered result}
+\begin{ghci}[title={A first session}]
+  @\pghci@ let double x = x + x
+  @\pghci@ double 7
+  14
+  @\pghci@ :type double
+  double :: Num a => a -> a
+\end{ghci}
+
+\topic{The environment signature}
+\verb|\begin{ghci}[options]| accepts a comma-separated list, empty by
+default. Put the opening bracket immediately after the name. Start
+the transcript on a new line and put \verb|\end{ghci}| on a line of its
+own. The plain-text lexer preserves terminal output without applying
+Haskell syntax colours. To highlight a source file, see jrm-mintedbox.
+\source{See also \texttt{examples/jrm-ghci-basic.tex}.
+The reference transcript is built with LuaLaTeX.}
+
+\sheet{Prompt commands and escapes}
+\topic{The four prompt commands}
+The name is bold and the suffix follows immediately. The colour
+\texttt{jrmghciprompt} applies to both. Add a literal space after the
+closing delimiter when you want a gap before the command.
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Source in a session & Result & Meaning\\\midrule
+\texttt{@\string\prompt\{Main\}@} & \prompt{Main} & One required name followed by \texttt{>}.\\
+\texttt{@\string\promptt\{Main\}@} & \promptt{Main} & One required name followed by a vertical bar.\\
+\texttt{@\string\pghci@} & \pghci & Shorthand for \texttt{\string\prompt\{ghci\}}.\\
+\texttt{@\string\prelude@} & \prelude & Shorthand for \texttt{\string\prompt\{Prelude\}}.\\
+\bottomrule
+\end{tabularx}\par
+These commands also work directly in ordinary LaTeX text, where the
+escape delimiters are unnecessary.
+
+\topic{A multiline definition}
+\begin{Code}
+\begin{ghci}[promptcolor=teal!70!black]
+  @\pghci@ :{
+  @\promptt{ghci}@ twice f x = f (f x)
+  @\promptt{ghci}@ :}
+  @\pghci@ twice (+1) 5
+  7
+\end{ghci}
+\end{Code}
+\begin{ghci}[promptcolor=teal!70!black]
+  @\pghci@ :{
+  @\promptt{ghci}@ twice f x = f (f x)
+  @\promptt{ghci}@ :}
+  @\pghci@ twice (+1) 5
+  7
+\end{ghci}
+
+\topic{When the transcript contains at signs}
+Choose a delimiter pair that does not appear in the literal text. Update
+the prompt escapes in the same block. Only allow LaTeX escapes in trusted
+input. Check copied terminal output before typesetting it.
+\begin{Code}
+\begin{ghci}[escapeinside=!!]
+  !\prompt{Main}! putStrLn "user@example.org"
+  user@example.org
+\end{ghci}
+\end{Code}
+\begin{ghci}[escapeinside=!!]
+  !\prompt{Main}! putStrLn "user@example.org"
+  user@example.org
+\end{ghci}
+\source{See \texttt{tex/jrm-ghci.sty}, prompt definitions and
+\texttt{ghci} listing. See \href{https://ctan.org/pkg/minted}{minted, escapeinside}.}
+
+\sheet{Configuration and defaults}
+\topic{Set colours for several sessions}
+\verb|\jrmghcisetup{keys}| processes one required key list immediately
+in \texttt{/jrmghci}. Put it in the preamble for document colours or
+inside a group for a temporary palette. Use per-session options for
+highlighting and box geometry. Each new session reapplies its base style.
+\begin{Code}
+\jrmghcisetup{bgcolor=black!4,framecolor=teal,promptcolor=blue}
+\end{Code}
+
+\topic{All eight shortcut keys}
+\small
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Starting value & Effect\\\midrule
+\key{bgcolor} & \key{black!5} & Defines \key{jrmghcibg}, the background.\\
+\key{framecolor} & \key{black!60} & Defines \key{jrmghciframe}, the border.\\
+\key{promptcolor} & \key{blue} & Defines \key{jrmghciprompt}, the prompt colour.\\
+\key{autogobble} & \key{true} & Remove shared indentation. Use false to retain every leading space.\\
+\key{escapeinside} & \key{@@} & Opening and closing characters for LaTeX.\\
+\key{linenos} & Off & Set true for numbered lines or false to hide them.\\
+\key{fontsize} & Inherited & A command such as \texttt{\string\footnotesize}.\\
+\key{mathescape} & Off & Boolean minted option for math in comments. The text lexer has no Haskell comment tokens.\\
+\bottomrule
+\end{tabularx}\par
+\normalsize
+The colour keys accept xcolor expressions. The remaining five append
+minted options. Give explicit values. Other keys fall back to
+\texttt{/tcb}, including \texttt{title}, \texttt{width} and \texttt{unbreakable}.
+Use \verb|minted options app={breaklines}| for long lines. Replacing
+\texttt{minted options} also replaces the prompt delimiters.
+
+\topic{Base style}
+\texttt{/tcb/jrmghcibox} selects \texttt{enhanced}, \texttt{breakable}
+and \texttt{listing only}. The frame uses a 0.5\,pt rule and a 3\,pt
+radius. The left and right padding keys are 2\,mm each, top and bottom
+1\,mm each. The environment sets \texttt{listing engine=minted} and
+\texttt{minted language=text} before processing local options.
+\minthelp
+\source{See \texttt{tex/jrm-ghci.sty}, \texttt{/jrmghci} and
+\texttt{jrmghcibox}. For inherited options see
+\href{https://ctan.org/pkg/tcolorbox}{tcolorbox, listings and minted libraries}.}
+\end{document}

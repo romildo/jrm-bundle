@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-mintedbox}
+\input{reference.inc}
+\manual{jrm-mintedbox}{1.2}
+\DeclareMintedBox{haskell}[bgcolor=blue!4]
+\begin{document}
+\sheet{One language, three interfaces}
+Declare a language once to typeset blocks, include an existing file and
+quote short expressions. Use the block for a worked example, the file
+command to share source with a program and the inline command for prose.
+
+\textbf{Find it here}\quad 1 Quick start \quad 2 Commands and scope
+\quad 3 Keys, defaults and troubleshooting
+
+\topic{Install and compile}
+\mintinfo
+
+The package loads xcolor, minted and tcolorbox with its minted, skins,
+breakable and hooks libraries. It defines no package options. A Haskell
+compiler is unnecessary. The source is highlighted without executing it.
+
+\topic{A complete lesson}
+Save the following as \texttt{lesson.tex}. The optional argument comes
+after the language name. The background applies to Haskell boxes in this
+document. The title belongs to this listing alone.
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-mintedbox}
+\DeclareMintedBox{haskell}[bgcolor=blue!4]
+\begin{document}
+\begin{haskellcode}[title={Doubling a number}]
+  double :: Integer -> Integer
+  double x = 2 * x
+\end{haskellcode}
+Evaluate \haskellinline{double 7}.
+\end{document}
+\end{Code}
+\topic{Rendered result}
+\begin{haskellcode}[title={Doubling a number}]
+  double :: Integer -> Integer
+  double x = 2 * x
+\end{haskellcode}
+Evaluate \haskellinline{double 7}.
+
+\topic{Add another language}
+Put \verb|\DeclareMintedBox{python}| in the same preamble. This defines
+\verb|pythoncode|, \verb|\pythonfile| and \verb|\pythoninline|.
+Choose a Pygments lexer alias made of letters so TeX can read the
+generated names as ordinary commands.
+\source{See \texttt{examples/jrm-mintedbox-languages.tex}.
+The bundle exercises this package with LuaLaTeX, pdfLaTeX and XeLaTeX.}
+
+\sheet{Commands and option scope}
+\topic{Declare a language}
+\begin{Code}
+\DeclareMintedBox{language}[box defaults]
+\end{Code}
+Replace \texttt{language} with a lexer name. The mandatory argument also
+supplies the prefix of all three generated names. The optional key list
+defaults to empty. Declare each prefix once in the preamble. Check for
+collisions with commands or environments from other packages.
+
+\topic{A block in the document}
+\begin{Code}
+\begin{haskellcode}[linenos=true,fontsize=\small]
+  square x = x * x
+  fourth x = square (square x)
+\end{haskellcode}
+\end{Code}
+\begin{haskellcode}[linenos=true,fontsize=\small]
+  square x = x * x
+  fourth x = square (square x)
+\end{haskellcode}
+The generated \texttt{languagecode} environment takes one optional list.
+Place the opening bracket directly after the environment name. Start code
+on the following line and put the end command on its own line. The strict
+optional argument preserves initial whitespace for automatic dedenting.
+
+\topic{Source from a file}
+\begin{Code}
+\haskellfile[title={The complete program}]{src/Double.hs}
+\end{Code}
+The generated \verb|\languagefile[options]{path}| reads a required file.
+Resolve the path from the compilation working directory. The file must
+be readable by TeX and the minted helper. Omit the brackets to accept
+the declared defaults. The listing uses the declared lexer regardless of
+the filename extension.
+
+\topic{An expression in a sentence}
+\begin{Code}
+\haskellinline[fontsize=\small]{square 3}
+\haskellinline|square 3|
+\end{Code}
+The generated \verb|\languageinline[options]{code}| accepts minted options
+directly. Delimiters are useful for unbalanced braces in ordinary text.
+Prefer paired braces inside macro arguments. Neither the box style nor
+the declaration's box defaults apply to inline code.
+
+\topic{Order of application}
+Blocks and files start with \texttt{jrmcodebox}, then select the language
+and, for file input, the path. Declaration keys run next, followed by
+the individual listing keys. Both optional lists default to empty.
+A local \texttt{bgcolor} therefore overrides the declaration.
+\source{See \texttt{tex/jrm-mintedbox.sty}, \texttt{DeclareMintedBox}.
+Inline parsing follows \texttt{minted.sty}, \texttt{newmintinline}.}
+
+\sheet{Keys and default appearance}
+The block and file interfaces look up keys in \texttt{/jrmbox}, then
+\texttt{/tcb}. Supply explicit values for the shortcuts below.
+Defaults describe a fresh document with standard minted settings.
+
+\topic{All six shortcut keys}
+\small
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Starting value & Effect and accepted values\\\midrule
+\key{autogobble} & \key{true} & Remove common leading whitespace. Set false to preserve it.\\
+\key{linenos} & Off & Set true to print line numbers or false to hide them.\\
+\key{mathescape} & Off & Set true to interpret dollar-delimited math in lexer-supported comments.\\
+\key{escapeinside} & Unset & Two characters delimiting trusted LaTeX, e.g. \key{!!}.\\
+\key{fontsize} & Inherited & A size command such as \texttt{\string\small} or \texttt{\string\footnotesize}.\\
+\key{bgcolor} & \key{jrmcodebg} & An xcolor expression passed to \texttt{colback}.\\
+\bottomrule
+\end{tabularx}\par
+\normalsize
+\topic{Base style and colour names}
+\texttt{/tcb/jrmcodebox} enables \texttt{enhanced}, \texttt{breakable}
+and \texttt{listing only}. The frame is 0.5\,pt thick, with a 3\,pt
+corner radius. Left, right, top and bottom padding keys are each 2\,mm.
+The style sets \texttt{autogobble} and \texttt{tabsize=2}. The library
+selects minted as the listing engine. Both colour names can be rebound
+after loading the package. These are their initial values.
+\begin{Code}
+\colorlet{jrmcodebg}{black!5}
+\colorlet{jrmcodeframe}{black!60}
+\end{Code}
+Use \texttt{colframe} for an individual border. Standard tcolorbox keys
+such as \texttt{title}, \texttt{width} and \texttt{unbreakable} also work.
+
+\topic{Add a minted option}
+\begin{Code}
+\begin{haskellcode}[minted options app={breaklines,tabsize=4}]
+  double x = x + x
+\end{haskellcode}
+\end{Code}
+The five highlighting shortcuts append options. Use \texttt{minted options app}
+for other minted keys. The key \texttt{minted options} replaces the existing
+list. Only enable escapes for input you trust.
+\minthelp
+\source{See \href{https://ctan.org/pkg/minted}{minted, options and shortcuts}
+and \href{https://ctan.org/pkg/tcolorbox}{tcolorbox, listings and minted libraries}.}
+\end{document}

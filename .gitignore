@@ -331,3 +331,6 @@ TSWLatexianTemp*
 *.xsim
 *-exercise-[0-9]*-exercise-body.tex
 *-exercise-[0-9]*-solution-body.tex
+
+# Reference PDFs produced by l3build doc
+/doc/jrm-*.pdf
