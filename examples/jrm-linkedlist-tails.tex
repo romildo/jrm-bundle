@@ -1,0 +1,33 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{jrm-linkedlist}
+\begin{document}
+\section*{Percorrendo uma lista}
+A cada passo, guardamos a cabeça e continuamos com a cauda.
+O símbolo no fim da cadeia indica que não há outro nó.
+
+\begin{center}
+\drawLinkedList{2,3,5,7}
+
+\bigskip
+\drawLinkedList{3,5,7}
+
+\bigskip
+\drawLinkedList{5,7}
+
+\bigskip
+\drawLinkedList{7}
+
+\bigskip
+\drawLinkedList{}
+\end{center}
+
+A lista com um único elemento ainda tem cabeça. Sua cauda é a lista
+vazia. Na lista vazia, a recursão termina.
+
+\section*{Elementos compostos}
+Cada par ocupa um único nó. As chaves protegem a vírgula interna.
+\begin{center}
+\drawLinkedList{{$(1,a)$},{$(2,b)$},{$(3,c)$}}
+\end{center}
+\end{document}

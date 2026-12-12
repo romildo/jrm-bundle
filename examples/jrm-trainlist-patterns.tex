@@ -1,0 +1,22 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{jrm-trainlist}
+\begin{document}
+\section*{Casamento de padrões em Haskell}
+A locomotiva não conta como elemento. Cada vagão representa um elemento
+da lista. Compare os dois padrões da função abaixo.
+\begin{verbatim}
+comprimento []     = 0
+comprimento (x:xs) = 1 + comprimento xs
+\end{verbatim}
+\begin{center}
+\begin{tikzpicture}[scale=.75,transform shape]
+  \DrawTrainList{0cm}{0}
+  \DrawTrainList{-9cm}{1}
+  \DrawTrainList{-18cm}{3}
+\end{tikzpicture}
+\end{center}
+No segundo trem, \texttt{xs} é a lista vazia. No terceiro, quantos
+vagões restam depois de retirar o primeiro?
+\end{document}

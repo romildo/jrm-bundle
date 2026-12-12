@@ -1,0 +1,18 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-linkedlist}
+\newcommand\LastNodeIndex{untouched}
+\newcount\labels
+\newcommand\itemlabel[1]{\global\advance\labels by 1 #1}
+\begin{document}
+\setbox0=\hbox{\drawLinkedList{}}
+\setbox1=\hbox{\drawLinkedList{\itemlabel{1}}}
+\setbox2=\hbox{\drawLinkedList{{\itemlabel{a,b}},\itemlabel{c}}}
+\setbox3=\hbox{\drawLinkedList{}}
+\START
+\TYPE{Labels printed: \the\labels}
+\TYPE{Singleton wider: \ifdim\wd1>\wd0 yes\else no\fi}
+\TYPE{Pair wider: \ifdim\wd2>\wd1 yes\else no\fi}
+\TYPE{Empty resets: \ifdim\wd0=\wd3 yes\else no\fi}
+\TYPE{User macro: \LastNodeIndex}
+\END

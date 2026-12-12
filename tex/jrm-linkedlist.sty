@@ -1,0 +1,87 @@
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{jrm-linkedlist}[2026/12/12 v1.1 Diagramas de listas encadeadas]
+
+\RequirePackage{tikz}
+\usetikzlibrary{
+    positioning,
+    shapes.multipart,
+    calc,
+    arrows.meta,
+    decorations.pathreplacing
+}
+
+% Each foreach iteration is grouped. Reset the private index per picture.
+\newcount\jrmll@last
+\NewDocumentCommand{\drawLinkedList}{ m }{%
+    \begin{tikzpicture}[
+        node distance=0.8cm,
+        llLabelStyle/.style={font=\small\sffamily, color=gray!80!black},
+        llListNode/.style={
+            shape=rectangle split,
+            rectangle split parts=2,
+            rectangle split horizontal,
+            draw,
+            rectangle split part fill={yellow!10, none},
+            thick,
+            minimum width=1cm,
+            minimum height=0.7cm,
+            rectangle split part align=center
+        }
+    ]
+
+    \global\jrmll@last=0\relax
+    \IfBlankTF{#1}{%
+        \node[font=\ttfamily] {[]};
+    }{%
+        \foreach \content [
+            count=\NodeIndex,
+            remember=\NodeIndex as \PrevNodeIndex (initially 0)
+        ] in {#1} {
+            \ifnum\NodeIndex=1
+                \node[llListNode] (n\NodeIndex) {\content \nodepart{two}};
+            \else
+                \node[llListNode] (n\NodeIndex) [right=of n\PrevNodeIndex] {\content \nodepart{two}};
+                \draw [{Circle[scale=0.8]}-{Latex}] (n\PrevNodeIndex.two |- n\PrevNodeIndex.center) -- (n\NodeIndex.west);
+            \fi
+            \global\jrmll@last=\NodeIndex\relax
+        }
+
+    }
+    % Final null link
+    \ifnum\the\jrmll@last>0
+        % Define the target ground point slightly lower than the center line
+        \coordinate (groundBase) at ($(n\the\jrmll@last.two |- n\the\jrmll@last.center) + (1.0cm, -0.1cm)$);
+
+        % One continuous path (L-shape) ensures a perfect corner join
+        \draw [thick, {Circle[scale=0.8]}-] (n\the\jrmll@last.two |- n\the\jrmll@last.center) -| (groundBase);
+
+        % Ground bars
+        \draw [thick] ($(groundBase)+(-0.2,0)$) -- ++(0.4,0);      % Top bar
+        \draw [thick] ($(groundBase)+(-0.12,-0.07)$) -- ++(0.24,0); % Mid bar
+        \draw [thick] ($(groundBase)+(-0.05,-0.14)$) -- ++(0.1,0);  % Bottom bar
+    \fi
+
+    % Head and tail
+    \ifnum\the\jrmll@last>0
+        \draw [decorate,
+               decoration={brace, mirror, raise=1mm},
+               thick,
+               yshift=-5mm]
+          (n1.south west) -- (n1.south east)
+          node [llLabelStyle, midway, below=8pt] {cabeça};
+    \fi
+
+    \ifnum\the\jrmll@last>1
+        % Brace shifted down using 'yshift' to avoid overlapping labels
+        \draw [decorate,
+               decoration={brace, mirror, raise=1mm},
+               thick,
+               yshift=-5mm]
+          (n2.south west) -- ($(groundBase |- n2.south west) + (0.1,0)$)
+          node [llLabelStyle, midway, below=8pt] {cauda};
+    \fi
+
+    \end{tikzpicture}%
+}
+
+\endinput

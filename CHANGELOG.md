@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added jrm-linkedlist and jrm-trainlist 1.1 with Portuguese classroom
+  examples and individual reference manuals. Empty linked lists now
+  display `[]` and short trains have room for their captions.
+
 - Added jrm-abstract 0.3 for books. It respects existing abstract
   environments and uses the active language for each heading.
 

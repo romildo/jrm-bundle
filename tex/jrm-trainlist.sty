@@ -1,0 +1,142 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-trainlist}[2026/12/12 v1.1 Diagramas de listas usando vagoes de trem]
+
+% 1. Dependências do Pacote
+\RequirePackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, calc, decorations.pathreplacing}
+
+% 2. Paleta de Cores (com prefixo 'tl' para evitar conflitos)
+\definecolor{tlLocoBody}{HTML}{607D8B}
+\definecolor{tlLocoCabin}{HTML}{90A4AE}
+\definecolor{tlLocoRoof}{HTML}{263238}
+\definecolor{tlWheel}{HTML}{546E7A}
+\definecolor{tlWagonHead}{HTML}{FFCA28}
+\definecolor{tlWagonTail}{HTML}{81D4FA}
+\definecolor{tlBgFrame}{HTML}{ECEFF1}
+\definecolor{tlBorderFrame}{HTML}{CFD8DC}
+
+% 3. Definição dos Objetos
+\tikzset{
+  locomotive/.pic={
+    \fill[draw=black, fill=tlLocoBody, thick, rounded corners=2pt] (-1.5,0.2) rectangle (1.5,0.7);
+    \fill[draw=black, fill=tlLocoCabin, thick] (0.1,0.7) rectangle (1.4,2.2);
+    \fill[draw=black, fill=white!80!cyan, thick] (0.4,1.2) rectangle (1.1,1.8);
+    \fill[draw=black, fill=tlLocoRoof, thick, rounded corners=2pt] (0.0,2.2) rectangle (1.5,2.5);
+    \fill[draw=black, fill=tlLocoBody!70!white, thick] (-1.2,0.7) rectangle (0.1,1.7);
+    \fill[draw=black, fill=tlLocoRoof, thick] (-0.9,1.7) -- (-0.7,1.7) -- (-0.6,2.2) -- (-1.0,2.2) -- cycle;
+    \fill[gray!50, opacity=0.8] (-0.8, 2.5) circle (0.2);
+    \fill[gray!50, opacity=0.8] (-0.4, 2.9) circle (0.3);
+    \fill[gray!50, opacity=0.8] (0.1, 3.2) circle (0.4);
+    \foreach \x in {-1.0, -0.2}
+      \fill[draw=black, fill=tlWheel, thick] (\x, 0.2) circle (0.3);
+    \fill[draw=black, fill=tlWheel, thick] (0.8, 0.2) circle (0.4);
+    \fill[draw=black, fill=tlLocoRoof, thick] (-1.5,0.7) -- (-1.5,0.2) -- (-2.0,0.2) -- cycle;
+    \draw[thick] (1.5, 0.4) -- (1.9, 0.4);
+  },
+  wagon/.pic={
+    \node[draw=black, thick, fill=\pgfkeysvalueof{/tikz/wagon color},
+          minimum width=2.2cm, minimum height=1.4cm, rounded corners=2pt]
+          (-body) at (0,1.0) {\tikzpictext};
+    \foreach \x in {-0.7, 0.7}
+      \fill[draw=black, fill=tlWheel, thick] (\x, 0.2) circle (0.25);
+    \draw[thick] (-1.3, 0.4) -- (-1.1, 0.4);
+    \draw[thick] (1.1, 0.4) -- (1.3, 0.4);
+  },
+  wagon color/.initial=white,
+  codebox/.style={draw=tlLocoRoof, fill=white, thick, rounded corners=4pt, inner sep=8pt, font=\ttfamily\Large}
+}
+
+% 4. Macro Principal do Pacote
+% Macro Paramétrica: \DrawTrainList{<y_shift>}{<num_vagoes>}
+\newcommand{\DrawTrainList}[2]{%
+  \begin{scope}[yshift=#1]
+    \pgfmathtruncatemacro{\N}{#2}
+
+    % Cálculo Dinâmico de Dimensões
+    \pgfmathsetmacro{\MaxX}{12.5}
+    \ifnum\N>2
+        \pgfmathsetmacro{\MaxX}{3.2 + (\N-1)*2.6 + 4.5}
+    \fi
+    \pgfmathsetmacro{\TrackEnd}{\MaxX - 1.0}
+
+% Fundo e Trilhos
+    \fill[tlBgFrame, rounded corners=8pt] (-3.5, -3.2) rectangle (\MaxX, 5.2);
+    \draw[dashed, tlBorderFrame, thick, rounded corners=6pt] (-3.4, -3.1) rectangle (\MaxX-0.1, 5.1);
+
+    \draw[thick] (-3, 0) -- (\TrackEnd, 0);
+    \pgfmathsetmacro{\NumTies}{int((\TrackEnd + 2.8)/0.3)}
+    \foreach \i in {0,...,\NumTies} {
+        \pgfmathsetmacro{\tx}{-2.8 + \i*0.3}
+        \draw[thick] (\tx, 0) -- (\tx, -0.15);
+    }
+
+% Instanciar Locomotiva
+    \pic at (0,0) {locomotive};
+
+    \ifnum\N=0
+        % == CASO: LISTA VAZIA ==
+        \node[anchor=west, font=\large\bfseries, text=tlLocoRoof] at (-3, 4.4) {Lista vazia: \texttt{[]}};
+        \node[anchor=west, font=\normalsize] at (2.2, 1.0) {Nenhum vagão};
+
+        \node[font=\large\ttfamily] (lhs) at (\MaxX-5.8, 2) {\texttt{[]}};
+        \node[codebox] (rhs) at (\MaxX-2.5, 2) {Lista Vazia};
+        \draw[->, thick, shorten >=5pt, shorten <=5pt] (lhs) -- (rhs);
+    \else
+        % == CASO: LISTA NÃO-VAZIA ==
+        \node[anchor=west, font=\large\bfseries, text=tlLocoRoof] at (-3, 4.4) {Lista não vazia: \texttt{(x:xs)}};
+
+        % Desenhar Vagões
+        \foreach \i in {1, ..., \N} {
+            \pgfmathsetmacro{\Xpos}{3.2 + (\i-1)*2.6}
+            \ifnum\i=1
+                \pic (W1) at (\Xpos,0) [wagon color=tlWagonHead, pic text={\Huge $\mathbf{x}$}] {wagon};
+
+                % CHAVE E TEXTO PARA A CABEÇA (x)
+                \pgfmathsetmacro{\HeadStartX}{\Xpos - 1.1}
+                \pgfmathsetmacro{\HeadEndX}{\Xpos + 1.1}
+                \draw[decorate, decoration={brace, amplitude=6pt, mirror}, thick, draw=tlLocoRoof]
+                     (\HeadStartX, -0.4) -- (\HeadEndX, -0.4)
+                     node[midway, below=8pt, align=center, font=\small] {\textbf{Primeiro Vagão}\\(Cabeça)};
+            \else
+                \pic (W\i) at (\Xpos,0) [wagon color=tlWagonTail] {wagon};
+            \fi
+        }
+
+        % Lógica da Cauda (xs)
+        \ifnum\N>1
+            \pgfmathsetmacro{\TailCenterX}{(5.8 + 3.2 + (\N-1)*2.6)/2}
+            \node[font=\huge, fill=tlWagonTail, rounded corners=2pt,
+                  inner sep=1pt] (xs) at (\TailCenterX, 1.0) {$\mathbf{xs}$};
+
+            % CHAVE E TEXTO PARA A CAUDA (xs)
+            \pgfmathsetmacro{\TailStartX}{5.8 - 1.1} % Início do 2º vagão
+            \pgfmathsetmacro{\TailEndX}{3.2 + (\N-1)*2.6 + 1.1} % Fim do último vagão
+
+            % Aumentamos levemente a amplitude (8pt) para chaves mais longas ficarem proporcionais
+            \draw[decorate, decoration={brace, amplitude=8pt, mirror}, thick, draw=tlLocoRoof]
+                 (\TailStartX, -0.4) -- (\TailEndX, -0.4)
+                 node[midway, below=10pt, align=center, font=\small] {%
+                       \ifnum\N=2
+                         \textbf{Resto da}\\\textbf{Composição}%
+                       \else
+                         \textbf{Resto da Composição}%
+                       \fi
+                       \\(Cauda)};
+
+            % Seta curva superior
+            \pgfmathsetmacro{\TopMsgX}{(3.2 + 3.2 + (\N-1)*2.6)/2}
+            \node[font=\small, text=tlLocoRoof] (topmsg) at (\TopMsgX, 3.4) {Pelo menos um vagão};
+
+            \pgfmathsetmacro{\BendAng}{min(27,100/(\N-1))}
+            \draw[->, thick, draw=tlLocoRoof, shorten >=2pt, shorten <=2pt]
+                 (W1-body.north) to[bend left=\BendAng] (W\N-body.north);
+        \fi
+
+        % Fórmula à direita
+        \node[codebox] (rhs) at (\MaxX-1.5, 2) {(x:xs)};
+        \draw[->, thick, shorten >=5pt, shorten <=5pt] (\MaxX-4.2, 2) -- (rhs);
+    \fi
+  \end{scope}%
+}
+
+\endinput
