@@ -92,7 +92,8 @@ Use Git tags for releases.
 
 Run the commands above from the repository root. [latexmkrc](latexmkrc)
 adds `tex/` to the TeX search path for these builds.
-Build the [short guide](doc/jrm-bundle.tex) with
+The [package guide](doc/jrm-bundle.tex) covers margin settings, listing options,
+file inclusion and multiline prompts with rendered examples. Build it with
 `latexmk -lualatex doc/jrm-bundle.tex`.
 
 Use `examples/<package>-<feature>.tex` for standalone demonstrations.

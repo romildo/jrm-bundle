@@ -1,55 +1,169 @@
-\documentclass{article}
-\usepackage[a4paper,margin=25mm]{geometry}
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=23mm,includefoot]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\title{Teaching with jrm-bundle}
-\author{}
-\date{}
+\usepackage{jrm-xsim-open}
+\usepackage{jrm-mintedbox}
+\usepackage{jrm-ghci}
+\DeclareMintedBox{haskell}[bgcolor=blue!3]
+\xsimsetup{solution/print=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\definecolor{ink}{HTML}{184862}
+\newcommand{\chapterhead}[2]{%
+  {\color{ink}\small\bfseries JRM BUNDLE\hfill\texttt{#1}\par}
+  {\color{ink}\hrule}\vspace{7pt}
+  {\LARGE\bfseries #2\par}}
+\newcommand{\topic}[1]{\par\medskip{\color{ink}\large\bfseries #1\par}}
+\newcommand{\examplefile}[1]{\vfill{\color{ink}\hrule}\smallskip
+  \small Full example\quad\texttt{examples/#1.tex}\par}
 \begin{document}
-\maketitle
-\noindent Copy the package you need from \texttt{tex/} into the directory
-containing your document. The code packages use minted 3 and require
-\texttt{latexminted}. Use the default restricted shell escape in TeX Live 2026.
-
-\section*{Exercises and solutions}
-Use the following preamble settings to number exercises by section.
-The appearance option below changes just one exercise.
+\chapterhead{jrm-xsim-open}{Exercises and solutions}
+Load each package independently. Copy the desired style file from
+\texttt{tex/} beside your document or run latexmk from the repository root.
+For an exercise sheet, add these lines to the preamble.
 \begin{verbatim}
-\usepackage[within=section]{jrm-xsim-open}
-\jrmxsimsetup{theme=blue}
+\usepackage{jrm-xsim-open}
+\xsimsetup{solution/print=true}
 \end{verbatim}
-Put the solution immediately after its exercise. Run latexmk to resolve
-the page references.
+\topic{Align the heading and closing rule}
+The default \verb|marker-anchor=text| starts both rules at the surrounding
+text edge. Choose \verb|body| to align both with the indented content.
+The following example keeps the exercise and its answer on the same axis.
 \begin{verbatim}
-\begin{exercise}[appearance={theme=gray}]
-What is twice seven?
+\jrmxsimsetup{marker-anchor=body,left-margin=2em}
+\begin{exercise}[subtitle={Evaluation}]
+What does doubling seven give?
 \end{exercise}
-\begin{solution}
+\begin{solution}[appearance={theme=blue}]
 Fourteen.
 \end{solution}
-\printsolutions
 \end{verbatim}
+{\jrmxsimsetup{marker-anchor=body,left-margin=2em}
+\begin{exercise}[subtitle={Evaluation}]
+What does doubling seven give?
+\end{exercise}
+\begin{solution}[appearance={theme=blue}]
+Fourteen.
+\end{solution}
+}
+\topic{Control spacing and scope}
+With \verb|left-margin=auto| the inset is the sum of \verb|marker-width|
+(2.5\,pt), \verb|marker-gap| (0.8\,em) and \verb|content-indent| (0\,pt).
+Nested boxes inherit the reduced \verb|\linewidth|. Leave a tcolorbox at
+its default width and set \verb|breakable| for long content after loading
+\verb|\tcbuselibrary{breakable}|. Use \verb|title-rule-thickness| for the
+stroke and \verb|marker-height| for the opening vertical line.
 
-\section*{Code listings}
-Add these two lines to the preamble.
+Group \verb|\jrmxsimsetup{...}| in braces for local changes. The starred
+form sets global defaults. Use \verb|appearance={...}| for one exercise or
+solution. Themes include \verb|default|, \verb|gray|, \verb|blue| and \verb|warm|.
+\topic{Numbering and answer keys}
+In the preamble, use \verb|\jrmxsimsetnumbering{section}| for section numbering.
+The default \verb|auto| uses chapters where available. Use \verb|none| to
+leave XSIM numbering unchanged. For a separate key, omit the inline print
+setting and place \verb|\printsolutions| at the end. Run latexmk to resolve
+the page references.
+\examplefile{jrm-xsim-open-themes}
+\newpage
+\chapterhead{jrm-mintedbox}{Typesetting source code}
+Use one declaration per language to create a block environment, a file
+command and an inline command. The language name must identify a lexer
+available to Pygments. This preamble gives Haskell listings a pale blue
+background.
 \begin{verbatim}
 \usepackage{jrm-mintedbox}
-\DeclareMintedBox{haskell}
+\DeclareMintedBox{haskell}[bgcolor=blue!3]
 \end{verbatim}
-In the document, use
+\topic{Show a block}
+Put optional keys immediately after the environment name. Start the
+source on the next line and put the closing command on its own line.
 \begin{verbatim}
-\begin{haskellcode}[linenos=true]
-double x = 2 * x
+\begin{haskellcode}[linenos=true,title={Doubling a number}]
+  double :: Integer -> Integer
+  double x = 2 * x
 \end{haskellcode}
 \end{verbatim}
+\begin{haskellcode}[linenos=true,title={Doubling a number}]
+  double :: Integer -> Integer
+  double x = 2 * x
+\end{haskellcode}
+\topic{Reuse a file or quote an expression}
+To include a file from the directory where you run latexmk, use
+\par\verb|\haskellfile[linenos=true]{Double.hs}|. The file
+command and block environment share the language defaults. Options on
+a particular listing take precedence.
 
-\section*{Interactive sessions}
-Load \verb|\usepackage{jrm-ghci}| to typeset a transcript.
-The delimiters around the prompt let minted process the LaTeX command.
+For a short expression, \verb|\haskellinline{double 7}| produces
+\haskellinline{double 7}. The inline command uses minted directly.
+Use minted options here and reserve box styling for blocks and files.
+\topic{Choose local options}
+\begin{description}
+\item[\texttt{autogobble=false}] Keep common leading spaces. By default
+the listing strips shared indentation and uses a tab size of two.
+\item[\texttt{fontsize=\string\small}] Reduce the type size for one listing.
+\item[\texttt{escapeinside=!!}] Typeset LaTeX between exclamation marks.
+Choose delimiters absent from the code and use only trusted input.
+\item[\texttt{mathescape=true}] Enable math inside supported code comments.
+\item[\texttt{colframe}, \texttt{title}, \texttt{unbreakable}] Pass standard
+tcolorbox options to the box. Boxes can span pages by default.
+\end{description}
+\topic{Build requirements}
+Both code packages use minted 3, tcolorbox and the \texttt{latexminted}
+helper. Use TeX Live 2026 with restricted shell escape. If highlighting
+fails, check \verb|latexminted --version| and the first minted error in the log.
+\examplefile{jrm-mintedbox-languages}
+\newpage
+\chapterhead{jrm-ghci}{Writing GHCi transcripts}
+The \texttt{ghci} environment prints a recorded session. You supply the
+commands and results. The package uses the plain-text lexer so a compiler
+message or a line of output can appear alongside Haskell expressions.
+No Haskell installation is required to typeset the session.
+\topic{Set a consistent prompt colour}
+Load the package and choose colours in the preamble. The settings below
+apply to subsequent transcripts in the current group.
 \begin{verbatim}
-\begin{ghci}
+\usepackage{jrm-ghci}
+\jrmghcisetup{promptcolor=blue!65!black,bgcolor=black!4}
+\end{verbatim}
+\jrmghcisetup{promptcolor=blue!65!black,bgcolor=black!4}
+\topic{Show input, continuation lines and output}
+The two at signs around a command switch briefly into LaTeX. Leave
+ordinary transcript text outside the delimiters.
+\begin{verbatim}
+\begin{ghci}[title={Defining a function}]
+  @\pghci@ :{
+  @\promptt{ghci}@ double x = 2 * x
+  @\promptt{ghci}@ :}
   @\pghci@ double 7
   14
 \end{ghci}
 \end{verbatim}
+\begin{ghci}[title={Defining a function}]
+  @\pghci@ :{
+  @\promptt{ghci}@ double x = 2 * x
+  @\promptt{ghci}@ :}
+  @\pghci@ double 7
+  14
+\end{ghci}
+\topic{Select the prompt}
+\begin{tabular}{@{}lll@{}}
+\verb|\pghci| & \pghci & Standard prompt\\
+\verb|\prelude| & \prelude & Prelude session\\
+\verb|\prompt{Main}| & \prompt{Main} & Custom module name\\
+\verb|\promptt{Main}| & \promptt{Main} & Continuation prompt
+\end{tabular}
+\topic{Handle literal at signs and indentation}
+For a session containing an at sign, change the delimiter pair on that
+block. Use \verb|escapeinside=!!| and write the prompts as shown below.
+\begin{verbatim}
+\begin{ghci}[escapeinside=!!,promptcolor=red!60!black]
+  !\pghci! putStrLn "name@example.org"
+  name@example.org
+\end{ghci}
+\end{verbatim}
+Use \verb|autogobble=false| to preserve all leading spaces. For local
+colour changes use \verb|bgcolor|, \verb|framecolor| and \verb|promptcolor|.
+The options \verb|linenos| and \verb|fontsize| work as in jrm-mintedbox.
+\examplefile{jrm-ghci-basic}
 \end{document}
