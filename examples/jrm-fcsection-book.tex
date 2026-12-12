@@ -1,0 +1,39 @@
+\documentclass[a4paper,openany,oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{blindtext}
+\usepackage{jrm-abstract}
+\usepackage{jrm-fcsection}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\fcsectionapply
+\pagestyle{plain}
+\begin{document}
+\tableofcontents
+\chapter[Working with lists]{Working with lists and recursive functions in a functional programming language}
+\begin{abstract}
+This chapter introduces pattern matching and the evaluation of recursive functions.
+\end{abstract}
+\section{A first example}
+\blindtext
+\section[A long heading]{This is a numbered section \rule{.3em}{3ex} with a long title that wraps across multiple lines}
+The first word after the heading should be visible.
+\section*{An unnumbered section with a long title that also wraps across multiple lines}
+\blindtext
+\chapter{Numbers in the margin}
+\fcsectionsetup{labelinmargin}
+\section{Pattern matching}
+The empty list and a nonempty list require different patterns.
+\subsection{A list with one element}
+Its tail is empty.
+\subsubsection{The recursive step}
+Apply the function to the remaining elements.
+\paragraph{Exercise}Trace the evaluation for three elements.
+\subsection*{A worked example}
+\blindtext
+\chapter*{Further reading}
+\section*{Suggested topics}
+Compare left and right folds.
+\end{document}

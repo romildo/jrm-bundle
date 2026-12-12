@@ -1,0 +1,30 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{xcolor}
+\usepackage{jrm-fcsection}
+\fcsectionapply
+\begin{document}
+\newcount\afterblock
+\newcommand\followingtoken{\global\advance\afterblock by 1 }
+\newcommand\measure[2]{%
+  \setbox0=\hbox{#2\followingtoken}%
+  \ifdim\dimexpr\wd0-\linewidth\relax<.1pt
+    \ifdim\dimexpr\linewidth-\wd0\relax<.1pt
+      \gdef#1{fits}%
+    \else\gdef#1{short}\fi
+  \else\gdef#1{wide}\fi}
+\setlength\linewidth{220pt}
+\measure\inlinewidth{\FCSectionBlock{section}{A long heading that wraps onto two lines}}
+\measure\starwidth{\FCSectionBlock*{subsection}{Short}}
+{\fcsectionsetup{labelinmargin,verticalrulewidth=3pt,ruleaddition=2pt}
+\measure\marginwidth{\FCSectionBlock{subsubsection}{Short}}
+\measure\marginstar{\FCSectionBlock*{section}{Short}}}
+\section{First}
+\section*{Unnumbered}
+\START
+\TYPE{Inline: \inlinewidth, \starwidth}
+\TYPE{Margin: \marginwidth, \marginstar}
+\TYPE{Tokens after blocks: \the\afterblock}
+\TYPE{Restored: \the\VertLineWd, \the\RuleAddition}
+\TYPE{Section counter: \thesection}
+\END

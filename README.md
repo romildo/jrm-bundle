@@ -1,12 +1,13 @@
 # jrm-bundle
 
-Seven LaTeX packages for teaching materials. Compile examples from the
+Eight LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
 `jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
+| [jrm-fcsection](tex/jrm-fcsection.sty) | Chapter banners and section labels | [Book](examples/jrm-fcsection-book.tex) · [Article](examples/jrm-fcsection-article.tex) |
 | [jrm-linkedlist](tex/jrm-linkedlist.sty) | Values, pointers and the null link | [Successive tails](examples/jrm-linkedlist-tails.tex) |
 | [jrm-trainlist](tex/jrm-trainlist.sty) | Haskell list patterns as trains | [Counting wagons](examples/jrm-trainlist-patterns.tex) |
 | [jrm-abstract](tex/jrm-abstract.sty) | Abstracts in books with language-aware headings | [Portuguese and English](examples/jrm-abstract-bilingual.tex) |
@@ -23,6 +24,7 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
+| [jrm-fcsection 0.2](doc/jrm-fcsection.tex) | Numbered and starred headings, margin labels, styles and spacing |
 | [jrm-linkedlist 1.1](doc/jrm-linkedlist.tex) | Node labels, grouped values and empty lists |
 | [jrm-trainlist 1.1](doc/jrm-trainlist.tex) | Wagon counts, shifts, scaling and colours |
 | [jrm-abstract 0.3](doc/jrm-abstract.tex) | Class compatibility, layout and translated headings |
@@ -32,10 +34,26 @@ initial values, option precedence and troubleshooting.
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the eight PDFs. To build them locally, run `l3build doc` from the repository
+for the nine PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Style chapters and sections
+
+Add these lines to the preamble. Use the usual chapter and section
+commands, including starred forms. Run latexmk for the repeated passes
+needed to position chapter banners.
+
+```latex
+\usepackage{jrm-fcsection}
+\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\fcsectionapply
+```
+
+Use `\fcsectionsetup{labelinmargin}` to move section numbers into the
+left margin. For documents using the original `fcsection`, only the
+package name changes.
 
 ## Teach list decomposition
 
@@ -180,9 +198,10 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The XSIM package requests LaTeX2e 2022-06-01 or newer. The title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
+The XSIM package requests LaTeX2e 2022-06-01 or newer. The heading, title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
 declare no minimum release date. Earlier distributions have not been verified.
 
+- **Headings** require titlesec with its explicit option, TikZ, tikzpagenodes, xcolor and graphicx. The examples also use Latin Modern, Babel, blindtext, jrm-abstract and hyperref.
 - **List diagrams** require TikZ. The train example also uses geometry.
 - **Abstracts** use only LaTeX. The bilingual example requires English and Brazilian Portuguese Babel support.
 - **Title pages** use geometry, graphicx, xcolor and pgfkeys. The example logo comes from mwe.
@@ -195,6 +214,8 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
+latexmk -lualatex examples/jrm-fcsection-book.tex
+latexmk -lualatex examples/jrm-fcsection-article.tex
 latexmk -lualatex examples/jrm-linkedlist-tails.tex
 latexmk -lualatex examples/jrm-trainlist-patterns.tex
 latexmk -lualatex examples/jrm-abstract-bilingual.tex

@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-fcsection}
+\input{reference.inc}
+\manual{jrm-fcsection}{0.2}
+\begin{document}
+\sheet{Chapter banners and section headings}
+Use \texttt{jrm-fcsection} to style a book or article. Chapter titles
+sit on a blue gradient at the top of the page. Section numbers sit next
+to the title or in the left margin. Starred headings omit the number.
+
+\topic{Install and compile}
+Place \texttt{tex/jrm-fcsection.sty} beside your document. Use LaTeX
+2020-10-01 or newer with titlesec, xcolor, graphicx, TikZ and tikzpagenodes.
+The package loads titlesec with \key{explicit}. If loading titlesec
+yourself, request that option on its first load.
+\begin{Code}
+\documentclass[oneside]{book}
+\usepackage{jrm-fcsection}
+\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\fcsectionapply
+\begin{document}
+\chapter{Lists}
+\section{Pattern matching}
+A list is empty or has a head and a tail.
+\subsection*{Check your answer}
+What is the tail of a singleton?
+\end{document}
+\end{Code}
+Save as \texttt{book.tex} and run \texttt{latexmk -lualatex book.tex}.
+Allow repeated runs for TikZ page coordinates and the table of contents.
+The examples also build with pdfLaTeX and XeLaTeX.
+
+\topic{Rendered section blocks}
+{\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\setcounter{section}{1}
+\noindent\FCSectionBlock{section}{Pattern matching}\par
+A list is empty or has a head and a tail.\par
+\noindent\FCSectionBlock*{subsection}{Check your answer}\par
+What is the tail of a singleton?\par}
+
+\topic{Migrating an existing document}
+Change \verb|\usepackage{fcsection}| to \verb|\usepackage{jrm-fcsection}|.
+Keep the setup and activation commands. The package sets no body font.
+The book example uses Latin Modern and the bundle's \key{jrm-abstract}.
+\source{See \texttt{examples/jrm-fcsection-book.tex} for the contents
+page, a long chapter, starred headings and margin labels.}
+
+\sheet{Commands and layout settings}
+\verb|\fcsectionapply| installs the formats and spacing. Call it once in
+the preamble. It skips the chapter level if the class lacks that command.
+The standard \key{book} and \key{article} classes are covered by the examples.
+Classes with their own sectioning systems may conflict with titlesec.
+
+\verb|\fcsectionsetup{keys}| accepts a comma-separated list. Settings
+are local to the current TeX group. They apply at drawing time, so you
+can switch layouts within the document. There are no package options.
+\topic{All five keys}
+{\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Initial value & Meaning\\\midrule
+\key{leftsep} & \texttt{.25\string\marginparsep} & Gap from the number to the rule.\\
+\key{rightsep} & \texttt{.75\string\marginparsep} & Gap from the rule to the title.\\
+\key{verticalrulewidth} & \key{0pt} & Thickness of the vertical stripe.\\
+\key{ruleaddition} & \key{0pt} & Extension above and below the stripe.\\
+\key{labelinmargin} & \key{false} & Put the number and stripe to the left of the text area. The bare key means true.\\
+\bottomrule
+\end{tabularx}\par}
+The four lengths are \verb|\LeftSep|, \verb|\RightSep|, \verb|\VertLineWd|
+and \verb|\RuleAddition|, respectively. The first two defaults are
+calculated at package load. Give each length key an explicit dimension.
+\begin{Code}
+\fcsectionsetup{labelinmargin,leftsep=3pt,rightsep=5pt,
+                verticalrulewidth=2pt,ruleaddition=1pt}
+\section{Lists}
+\fcsectionsetup{labelinmargin=false}
+\end{Code}
+Margin mode uses the full line for the title. Leave room in the left
+margin for the widest number, including on even pages. A starred heading
+has no stripe in margin mode. In normal mode it keeps the stripe and
+right gap. Set \key{verticalrulewidth} above zero for a visible stripe.
+
+\topic{Direct rendering}
+\verb|\FCSectionBlock{level}{title}| draws the current counter and title.
+The starred form omits the counter. Use \key{section}, \key{subsection}
+or \key{subsubsection}. Start with \verb|\noindent| on a fresh line.
+\verb|\FCChapterBlock{title}| and \verb|\FCChapterBlock*{title}| draw
+the numbered and numberless page overlays. Use them at a chapter opening.
+These helpers do not step counters or write contents entries.
+\source{Use normal sectioning commands for numbering, bookmarks,
+references and table of contents entries.}
+
+\sheet{Typography and spacing}
+\topic{TikZ styles}
+Each section level has three styles. \key{titlelabel} controls the number,
+\key{titletext} the title and \key{titlerule} the stripe. Append the
+level after a slash. The base styles end in \key{/base}.
+\begin{Code}
+\tikzset{
+  titlelabel/section/.append style={fill=teal!40},
+  titletext/section/.append style={fill=teal!10,
+    font=\normalfont\Large\bfseries\sffamily},
+  titlerule/section/.append style={fill=teal}
+}
+\end{Code}
+{\tikzset{titlelabel/section/.append style={fill=teal!40},
+  titletext/section/.append style={fill=teal!10},
+  titlerule/section/.append style={fill=teal}}
+\fcsectionsetup{verticalrulewidth=2pt}
+\setcounter{section}{2}
+\noindent\FCSectionBlock{section}{Folds over lists}\par}
+\setcounter{subsection}{1}
+\setcounter{subsubsection}{1}
+\noindent\FCSectionBlock{subsection}{An example}\par
+\noindent\FCSectionBlock{subsubsection}{Evaluation order}\par
+
+Section, subsection and subsubsection use cyan, ForestGreen and
+OrangeRed respectively. The number and stripe use 40\% of the colour
+and the title uses 15\%. Titles are bold sans serif in
+\verb|\Large|, \verb|\large| and normal size. Chapter banners use
+\verb|\Huge| bold white sans serif on MidnightBlue. Their placement
+uses the page text area and is independent of the five section keys.
+Paragraph headings are blue, bold and italic without a printed label.
+
+\topic{Spacing installed by the package}
+Values below are in ex. Each triple gives natural space, stretch and
+shrink. The starred titlesec spacing command suppresses the first indent.
+\par\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule Level & Before & After\\\midrule
+Chapter & 0 & 2 / 1 / 0.2\\
+Section & 3.5 / 1 / 0.2 & 1.5 / 0.5 / 0.1\\
+Subsection & 3 / 0.8 / 0.2 & 1.25 / 0.3 / 0.1\\
+Subsubsection & 2.5 / 0.5 / 0.1 & 1 / 0.2 / 0.1\\
+Paragraph & 1.8 / 0.4 / 0.1 & 0.8 / 0.1 / 0.4\\
+\bottomrule
+\end{tabularx}\par
+After activation use
+\verb|\titlespacing*{\section}{0pt}{2ex}{1ex}|. Use a short optional
+title for the contents when the displayed heading includes graphics.
+\source{See \texttt{examples/jrm-fcsection-article.tex} and the
+titlesec manual on explicit titles, numberless formats and spacing.}
+\end{document}

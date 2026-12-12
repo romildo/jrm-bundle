@@ -6,6 +6,7 @@
 \usepackage{jrm-xsim}
 \usepackage{jrm-mintedbox}
 \usepackage{jrm-ghci}
+\usepackage{jrm-fcsection}
 \DeclareMintedBox{haskell}[bgcolor=blue!3]
 \xsimsetup{solution/print=true}
 \setlength{\parindent}{0pt}
@@ -299,4 +300,38 @@ The locomotive stays when the list is empty.
 Remove the first element in each drawing. Repeat until you reach
 \verb|\drawLinkedList{}| and \verb|\DrawTrainList{0cm}{0}|.
 \examplefile{jrm-trainlist-patterns}
+\newpage
+\chapterhead{jrm-fcsection}{Chapter banners and section numbers}
+Load the package and activate the formats once. The book example uses
+the standard chapter and section commands, so the contents page can
+use a short title while the printed heading wraps.
+\begin{verbatim}
+\documentclass[oneside]{book}
+\usepackage{jrm-fcsection}
+\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\fcsectionapply
+\begin{document}
+\tableofcontents
+\chapter[Lists]{Lists and recursive functions in Haskell}
+\section{Pattern matching}
+A list can be empty or nonempty.
+\subsection*{Exercise}
+Write a pattern for a singleton.
+\end{document}
+\end{verbatim}
+\topic{Numbered and starred headings}
+{\setcounter{section}{1}
+\fcsectionsetup{verticalrulewidth=3pt,ruleaddition=1pt}
+\noindent\FCSectionBlock{section}{Pattern matching}\par
+A list can be empty or nonempty.\par
+\noindent\FCSectionBlock*{subsection}{Exercise}\par
+Write a pattern for a singleton.\par}
+\topic{Move the number}
+Use \verb|\fcsectionsetup{labelinmargin}| for subsequent section headings.
+The label moves into the left margin and the title gets the full line.
+Set \verb|labelinmargin=false| to put the number back inside the line.
+\topic{Compile}
+Run latexmk until the page coordinates and references settle.
+The article example shows how to change the palette with TikZ.
+\examplefile{jrm-fcsection-book}
 \end{document}
