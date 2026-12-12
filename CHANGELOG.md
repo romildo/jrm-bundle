@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Added a standalone reference manual for each package and a manuals PDF download in CI.
+- Added jrm-xsim-tcolorbox 0.2 with boxed, theorem and paragraph templates,
+  class-aware numbering and separate exercise and solution colours.
+
+- Added a standalone reference manual for each package and a documentation download in CI.
 
 - Added opt-in first-paragraph indentation to jrm-xsim-open 0.7 and
   restored spaces in Portuguese page references.

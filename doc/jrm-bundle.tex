@@ -172,4 +172,42 @@ Use \verb|autogobble=false| to preserve all leading spaces. For local
 colour changes use \verb|bgcolor|, \verb|framecolor| and \verb|promptcolor|.
 The options \verb|linenos| and \verb|fontsize| work as in jrm-mintedbox.
 \examplefile{jrm-ghci-basic}
+\newpage
+\chapterhead{jrm-xsim-tcolorbox}{Framed exercises and answers}
+Choose this package for tinted headings and a breakable outer frame.
+The previous exercise style and this one both configure XSIM. Use a
+separate document for the following example.
+\topic{A worked problem}
+\begin{verbatim}
+\documentclass{article}
+\usepackage[theme=warm]{jrm-xsim-tcolorbox}
+\begin{document}
+\begin{exercise}[subtitle={Squares}]
+Which positive integer has square 49?
+\end{exercise}
+\begin{solution}[print=true,appearance={theme=blue}]
+The answer is 7.
+\end{solution}
+\end{document}
+\end{verbatim}
+\topic{Choose the level that can break}
+A long boxed exercise can cross a page when it contains ordinary paragraphs.
+A nested tcolorbox stays together. If the inner box needs to split,
+switch the surrounding exercise to an unboxed theorem heading.
+\begin{verbatim}
+\xsimsetup{exercise/template=thmstyle}
+\begin{exercise}
+Read the following passage.
+\begin{tcolorbox}[breakable,title=Reading]
+Several paragraphs of text go here.
+\end{tcolorbox}
+\end{exercise}
+\xsimsetup{exercise/template=boxstyle}
+\end{verbatim}
+\topic{Choose a different answer layout}
+Use \verb|\xsimsetup{solution/template=parstyle}| for a compact run-in
+answer. For a separate answer key, omit \verb|[print=true]| on the
+solutions and put \verb|\printsolutions| where the answers should appear.
+The package manual shows all three templates and lists their options.
+\examplefile{jrm-xsim-tcolorbox-templates}
 \end{document}

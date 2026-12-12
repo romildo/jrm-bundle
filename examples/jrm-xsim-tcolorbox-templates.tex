@@ -1,32 +1,79 @@
-
-\documentclass{book}
+\documentclass[11pt,oneside]{book}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[english,portuguese]{babel}
-\usepackage{lipsum}
-\usepackage{jrm-xsim-tcolorbox}
+\usepackage[brazilian,english]{babel}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[auto-lang=false]{lipsum}
+\usepackage[within=auto,theme=default]{jrm-xsim-tcolorbox}
 
 \begin{document}
-
-\selectlanguage{english}
-\chapter{Demo}
+\chapter{Boxed exercises}
 
 \begin{exercise}[subtitle=A warm-up]
-This is the exercise statement.
+This is the exercise statement. What is the sum of the first three
+positive integers?
 \end{exercise}
-
 \begin{solution}[print=true]
-This is the corresponding solution.
+This is the corresponding solution. The sum is \(1+2+3=6\).
 \end{solution}
 
-\selectlanguage{portuguese}
-
-\begin{exercise}[subtitle=Um exemplo]
-\lipsum[1]
+\selectlanguage{brazilian}
+\begin{exercise}[subtitle=Um exemplo,appearance={theme=warm,
+  exercise-background-color=yellow!6,exercise-rule-color=brown,
+  rule-thickness=1.5pt}]
+Escreva a soma dos primeiros quatro números inteiros positivos.
 \end{exercise}
-
-\begin{solution}[print=true]
-\lipsum[2]
+\begin{solution}[print=true,appearance={theme=blue,indent-first=false}]
+A soma é \(1+2+3+4=10\).
 \end{solution}
 
+\selectlanguage{english}
+\begin{exercise}[subtitle={An answer printed later}]
+Write a function that doubles an integer. Use the following signature.
+\begin{verbatim}
+double :: Integer -> Integer
+\end{verbatim}
+\end{exercise}
+\begin{solution}[appearance={solution-frame-color=teal,
+  solution-background-color=teal!5,solution-rule-color=teal!80!black}]
+The argument is used twice.
+\begin{verbatim}
+double x = x + x
+\end{verbatim}
+\end{solution}
+
+\clearpage
+\section{Theorem and paragraph templates}
+\xsimsetup{exercise/template=thmstyle,solution/template=parstyle}
+\begin{exercise}[subtitle={Powers of two}]
+Prove that \(2^n\) is even for every integer \(n\geq 1\).
+\end{exercise}
+\begin{solution}[print=true]
+Write \(2^n=2\cdot 2^{n-1}\). The second factor is an integer.
+\end{solution}
+
+\section{A box that needs to break}
+The exercise uses the unboxed theorem template. This leaves the
+following reading passage free to split at a page boundary.
+\begin{exercise}[subtitle={Reading passage}]
+Pick a topic sentence in each paragraph.
+\begin{tcolorbox}[breakable,title=Reading passage,
+  title after break={Reading passage (continued)},colframe=teal!70!black]
+\lipsum[1-6]
+\end{tcolorbox}
+Compare your choices with a partner.
+\end{exercise}
+
+\clearpage
+\xsimsetup{exercise/template=boxstyle,solution/template=boxstyle}
+\jrmxsimsetup{theme=gray,indent-first=false}
+\begin{exercise}[subtitle={A long boxed exercise}]
+The outer box can also split when the content is ordinary text.
+\lipsum[1-10]
+\end{exercise}
+
+% Print the deferred answer below the long exercise.
+\jrmxsimsetup{theme=default}
+\section*{Deferred answer}
+% Only exercise ID 3 has a deferred answer.
+\printsolution{exercise}{3}
 \end{document}

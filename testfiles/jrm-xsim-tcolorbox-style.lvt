@@ -1,0 +1,34 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage[within=section,theme=gray]{jrm-xsim-tcolorbox}
+\makeatletter
+\newcommand{\capturestyle}[1]{%
+  \xdef#1{\jrmxsimtcb@value{rule-thickness}/%
+    \jrmxsimtcb@value{exercise-accent-color}/%
+    \jrmxsimtcb@value{solution-background-color}}}
+\makeatother
+\begin{document}
+\section{First}
+{\jrmxsimsetup*{rule-thickness=1.5pt}}
+{\jrmxsimsetup{theme=warm}
+\begin{exercise}[appearance={rule-thickness=3pt}]
+\capturestyle\localstyle
+First exercise.
+\end{exercise}
+\begin{solution}[print=true,appearance={solution-background-color=yellow!5}]
+\capturestyle\answerstyle
+Answer.
+\end{solution}
+}
+\capturestyle\restoredstyle
+\section{Second}
+\begin{exercise}
+\xdef\savednumber{\theexercise}
+Second exercise.
+\end{exercise}
+\START
+\TYPE{Exercise: \localstyle}
+\TYPE{Solution: \answerstyle}
+\TYPE{After group: \restoredstyle}
+\TYPE{Number: \savednumber}
+\END

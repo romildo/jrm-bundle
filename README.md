@@ -1,32 +1,46 @@
 # jrm-bundle
 
-Three independent LaTeX packages for teaching materials. Pick the package you
+Four LaTeX packages for teaching materials. Pick the package you
 need and put its `.sty` file from [tex/](tex/) beside your document, or compile one of the
 examples from the repository root.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
 | [jrm-xsim-open](tex/jrm-xsim-open.sty) | Exercises with open rules, numbered solutions and page references | [Exercise sheet](examples/jrm-xsim-open-themes.tex) |
+| [jrm-xsim-tcolorbox](tex/jrm-xsim-tcolorbox.sty) | Boxed exercises with theorem and run-in alternatives | [Bilingual templates](examples/jrm-xsim-tcolorbox-templates.tex) |
 | [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
 | [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
 
 ## Reference manuals
 
-Start with the [three-page guide](doc/jrm-bundle.tex) for a working example
+Start with the [introductory guide](doc/jrm-bundle.tex) for a working example
 of each package. The versioned manuals cover the bundle's public interfaces,
 initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
 | [jrm-xsim-open 0.7](doc/jrm-xsim-open.tex) | Numbering, local overrides, margin calculations, palette values and deferred solutions |
+| [jrm-xsim-tcolorbox 0.2](doc/jrm-xsim-tcolorbox.tex) | Templates, nested boxes, colours and deferred answers |
 | [jrm-mintedbox 1.2](doc/jrm-mintedbox.tex) | Generated block, file and inline commands, inherited options and box styling |
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the four PDFs. To build them locally, run `l3build doc` from the repository
+for the five PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Choose an exercise style
+
+Load one XSIM style per document. Both offer `\jrmxsimsetup`, a starred
+global variant, `\jrmxsimsetnumbering` and per-body `appearance` overrides.
+
+- Choose `jrm-xsim-open` for open rules and markers. This leaves boxes
+  inside the body free to split across pages.
+- Choose `jrm-xsim-tcolorbox` for shaded headings and framed bodies.
+  The default `boxstyle` can span pages. For a long inner box switch the
+  outer exercise to `thmstyle`. The `parstyle` template uses a paragraph
+  heading. You can style exercises and solutions separately.
 
 ## Write an exercise sheet
 
@@ -107,10 +121,12 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The packages declare LaTeX2e without a minimum release date. Earlier
-distributions have not been verified.
+The boxed style requests LaTeX2e 2022-06-01 or newer. The other packages
+declare no minimum release date. Earlier distributions have not been verified.
 
-- **Exercises** require XSIM, xcolor, needspace, TikZ and, outside KOMA-Script
+- **Boxed exercises** require XSIM, xcolor and tcolorbox. The example uses
+  Babel with English and Brazilian Portuguese, geometry and lipsum.
+- **Open exercises** require XSIM, xcolor, needspace, TikZ and, outside KOMA-Script
   classes, scrextend. The book example also uses Brazilian Portuguese Babel
   support, geometry, microtype, amsmath, lipsum, tcolorbox, listings and minted 3.
 - **Code and transcripts** use xcolor, PGF, tcolorbox and minted 3.
@@ -120,6 +136,7 @@ distributions have not been verified.
 
 ```sh
 latexmk -pdf examples/jrm-xsim-open-themes.tex
+latexmk -pdf examples/jrm-xsim-tcolorbox-templates.tex
 latexmk -lualatex examples/jrm-mintedbox-languages.tex
 latexmk -lualatex examples/jrm-ghci-basic.tex
 ```
