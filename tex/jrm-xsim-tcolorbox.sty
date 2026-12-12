@@ -1,0 +1,105 @@
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-xsim-tcolorbox}[2026/04/10 v0.1 xsim+tcolorbox templates]
+
+\RequirePackage[use-files]{xsim}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+% Public color hook; redefine with \renewcommand*\exercisecolor{<color>}
+\providecommand*\exercisecolor{blue}
+
+% Shared heading used by all templates
+\newcommand*\jrmxsimtcb@heading{%
+  \XSIMmixedcase{\GetExerciseName}~%
+  \IfInsideSolutionTF{%
+    \XSIMtranslate{to} \GetExerciseParameter{exercise-name}~%
+    \GetExerciseProperty{counter}~%
+    \XSIMtranslate{on page}~\pageref{ex:\ExerciseID}%
+  }{%
+    \GetExerciseProperty{counter}%
+  }%
+  \GetExercisePropertyT{subtitle}{: \PropertyValue}%
+}
+
+% Boxed template
+\DeclareExerciseEnvironmentTemplate{boxstyle}{%
+  \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}}%
+  \begin{tcolorbox}[
+    breakable,
+    parbox=false,
+    fonttitle=\normalsize\bfseries,
+    enhanced jigsaw,
+    frame hidden,
+    boxrule=0pt,
+    left=7pt, right=0pt, top=8pt, toptitle=5pt,
+    bottomtitle=5pt, bottom=2pt,
+    boxsep=2pt,
+    borderline west={2pt}{0pt}{\IfInsideSolutionTF{\exercisecolor}{black}!30!white},
+    borderline north={2pt}{0pt}{\IfInsideSolutionTF{\exercisecolor}{black}!30!white},
+    borderline south={1pt}{0pt}{\IfInsideSolutionTF{\exercisecolor}{black}!30!white},
+    colback=white,
+    colbacktitle=\IfInsideSolutionTF{\exercisecolor}{black}!10!white,
+    coltitle=black,
+    before upper={\hspace*{\parindent}},
+    title={\jrmxsimtcb@heading},
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+% Theorem-like template
+\DeclareExerciseEnvironmentTemplate{thmstyle}{%
+  \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}}%
+  \par\addvspace{\topsep}%
+  \noindent\textbf{\textsl{\jrmxsimtcb@heading}}%
+  \par\nopagebreak
+  \normalfont
+}{%
+  \par\addvspace{\topsep}%
+}
+
+% Run-in paragraph template
+\DeclareExerciseEnvironmentTemplate{parstyle}{%
+  \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}}%
+  \paragraph*{\jrmxsimtcb@heading}%
+}{%
+  \par\addvspace{\topsep}%
+}
+
+% Default xsim setup installed by this package
+\xsimsetup{
+  exercise/template = boxstyle,
+  solution/template = boxstyle,
+  exercise/within   = chapter,
+  exercise/end-hook = {%
+    \@ifundefined{r@sol:\ExerciseID}
+      {}
+      {%
+        \par\small\itshape\raggedleft
+        (\XSIMtranslate{Solution on page}~\pageref{sol:\ExerciseID})%
+      }%
+  }
+}
+
+% Fallback/English translations for custom keywords used by the templates
+\DeclareExerciseTranslation{Fallback}{to}{to}
+\DeclareExerciseTranslation{English}{to}{to}
+\DeclareExerciseTranslation{Fallback}{on page}{on page}
+\DeclareExerciseTranslation{English}{on page}{on page}
+\DeclareExerciseTranslation{Fallback}{Solution on page}{Solution on page}
+\DeclareExerciseTranslation{English}{Solution on page}{Solution on page}
+
+% Portuguese translations
+\DeclareExerciseTranslation{Portuguese}{exercise}{exercício}
+\DeclareExerciseTranslation{Portuguese}{exercises}{exercícios}
+\DeclareExerciseTranslation{Portuguese}{solution}{solução}
+\DeclareExerciseTranslation{Portuguese}{solutions}{soluções}
+\DeclareExerciseTranslation{Portuguese}{default-heading}
+  {\XSIMmixedcase{\GetExerciseParameter{solutions-name}} dos %
+   \XSIMmixedcase{\GetExerciseParameter{exercises-name}}}
+\DeclareExerciseTranslation{Portuguese}{to}{do}
+\DeclareExerciseTranslation{Portuguese}{on page}{na página}
+\DeclareExerciseTranslation{Portuguese}{Solution on page}{Solução na página}
+
+\endinput

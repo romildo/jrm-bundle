@@ -1,0 +1,32 @@
+
+\documentclass{book}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,portuguese]{babel}
+\usepackage{lipsum}
+\usepackage{jrm-xsim-tcolorbox}
+
+\begin{document}
+
+\selectlanguage{english}
+\chapter{Demo}
+
+\begin{exercise}[subtitle=A warm-up]
+This is the exercise statement.
+\end{exercise}
+
+\begin{solution}[print=true]
+This is the corresponding solution.
+\end{solution}
+
+\selectlanguage{portuguese}
+
+\begin{exercise}[subtitle=Um exemplo]
+\lipsum[1]
+\end{exercise}
+
+\begin{solution}[print=true]
+\lipsum[2]
+\end{solution}
+
+\end{document}
