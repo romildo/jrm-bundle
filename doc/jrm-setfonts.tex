@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage{xcolor}
+\input{reference.inc}
+\usepackage{jrm-setfonts}
+\manual{jrm-setfonts}{0.8}
+\begin{document}
+\sheet{Font presets for text, code and mathematics}
+Choose a named combination for a whole document or change just one
+family. For a programming book, compare similar characters in the code
+font alongside accents in the prose and symbols in equations.
+
+\topic{Install and compile}
+Copy \texttt{tex/jrm-setfonts.sty} beside the document. Use LaTeX
+2020-10-01 or newer with LuaLaTeX or XeLaTeX. The package loads
+iftex, fontspec and unicode-math. pdfLaTeX is unsupported. Install the
+fonts on the machine that builds the PDF. No font files are bundled.
+Save this as \texttt{lesson.tex} and run \texttt{latexmk -lualatex lesson.tex}.
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-setfonts}
+\definefontpreset{lesson}{
+  main=Latin Modern Roman,
+  sans=Latin Modern Sans,
+  mono=Latin Modern Mono,
+  mono-options={Scale=0.95,Ligatures=NoCommon},
+  math=Latin Modern Math
+}
+\setfontpreset{lesson}
+\begin{document}
+\section*{Funções}
+Compare \texttt{0Oo} and \texttt{1Il} in \(f(x)=x+1\).
+\showfontpreset{none}[Compare \(x^2\) and \texttt{x*x}.]
+\end{document}
+\end{Code}
+\topic{A preview of the default families}
+\showfontpreset{none}[Compare \(x^2\) and \texttt{x*x}.]
+
+\topic{Package options}
+Use \verb|\usepackage[libertinus]{jrm-setfonts}| to choose a built-in
+preset at load time. With several names the last one wins.
+The optional \key{quiet} flag suppresses the package's missing-font
+warnings. It defaults to off. It leaves the preview report and warnings
+from the engine or font packages intact. Without a preset option the
+package leaves font selection to fontspec and unicode-math.
+\source{Migrating from \texttt{setfonts.sty} only requires changing the
+package name. See \texttt{examples/jrm-setfonts-custom.tex}.}
+
+\sheet{Selecting and inspecting fonts}
+\topic{Define, select and restore}
+\verb|\definefontpreset{name}{keys}| stores a case-sensitive name.
+Redefining a name replaces the settings without duplicating the entry.
+Choose simple names and avoid \key{none} and \key{quiet}. Custom presets
+are selected after loading the package with \verb|\setfontpreset{name}|.
+An unknown name raises a package error.
+
+\verb|\currentfontpreset| expands to the last selected name, initially
+\key{none}. Direct changes with \verb|\setfonts[keys]| leave this name
+unchanged. \verb|\restorefontpreset| reapplies the named keys. Omitted
+families keep their current values. Use a complete preset if you need
+to restore all four families.
+\begin{Code}
+\setfontpreset{lesson}
+\setfonts[mono=Latin Modern Mono,mono-options={Scale=1.1}]
+\restorefontpreset
+\end{Code}
+
+\topic{All eight keys}
+Each call starts with empty names and empty option lists. An empty
+name leaves the family unchanged. A missing font also leaves the family
+unchanged and normally produces a warning. Group options containing
+commas in braces.
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Name & Options & Target command\\\midrule
+\key{main} & \key{main-options} & \texttt{\string\setmainfont}\\
+\key{sans} & \key{sans-options} & \texttt{\string\setsansfont}\\
+\key{mono} & \key{mono-options} & \texttt{\string\setmonofont}\\
+\key{math} & \key{math-options} & \texttt{\string\setmathfont}\\
+\bottomrule
+\end{tabularx}\par
+Use installed family names. The availability check looks up the name
+before applying options. Choose an OpenType math font for \key{math}.
+
+\topic{Preview commands}
+\verb|\listfontpresets| writes names to the log.
+\verb|\showfontpreset{name}[text]| prints a three-column sample and
+reports the family identifiers, math font and unavailable fonts.
+An empty name previews the current settings.
+\verb|\showallfontpresets[text]| visits every registered name in order.
+Both default to \verb|\sampletext|. Use \verb|\sampletextalt| for a
+longer specimen with accents, code and display mathematics.
+Each sample stays together. Keep it shorter than one page.
+\source{See the fontspec and unicode-math manuals for family names,
+OpenType features and math versions. Previews use a separate math version.}
+
+\sheet{Built-in presets}
+The 14 names below can be used as package options or with
+\verb|\setfontpreset|. The table shows requested families. An unavailable
+face can make two presets look alike. Check the lines below each sample.
+\topic{Text families}
+{\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule Name & Main & Sans & Mono\\\midrule
+\key{none} & Original & Original & Original\\
+\key{texgyre} & TeX Gyre Termes & TeX Gyre Heros & TeX Gyre Cursor\\
+\key{libertinus} & Libertinus Serif & Libertinus Sans & Libertinus Mono\\
+\key{linuxlibertine} & Linux Libertine O & Linux Biolinum O & DejaVu Sans Mono\\
+\key{microsoft} & Georgia & Arial & Consolas\\
+\key{apple} & Palatino & Helvetica Neue & Menlo\\
+\key{charis} & Charis SIL & Open Sans & Fira Code\\
+\key{SourceserifFira} & Source Serif 4 & Source Sans 3 & Fira Code\\
+\key{SourceserifJetbrains} & Source Serif 4 & Source Sans 3 & JetBrains Mono\\
+\key{literata} & Literata & Inter & Cascadia Code\\
+\key{ibmplex} & IBM Plex Serif & IBM Plex Sans & IBM Plex Mono\\
+\key{kurier} & Kurier & Iwona & Iwona\\
+\key{dejavu} & DejaVu Serif & DejaVu Sans & DejaVu Sans Mono\\
+\key{sourcepro} & Source Serif Pro & Source Sans Pro & Source Code Pro\\
+\bottomrule
+\end{tabular*}\par}
+\topic{Math and feature settings}
+\key{none} restores the text defaults captured at package load and
+selects Latin Modern Math. \key{texgyre} requests TeX Gyre Termes Math.
+Both Source Serif 4 presets request STIX Two Math and use
+\key{Scale=MatchLowercase} for code. The JetBrains variant also sets
+\key{Contextuals=NoAlternate}. Other presets leave mathematics unchanged.
+
+\topic{Build a catalogue on your own machine}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-setfonts}
+\begin{document}
+\listfontpresets
+\showallfontpresets[Compare 0Oo, 1Il and \(f(x)=x+1\).]
+\end{document}
+\end{Code}
+Font availability and feature support vary by installation.
+A font that lacks a requested weight or glyph may trigger substitution
+warnings even if the family was found.
+\source{See \texttt{examples/jrm-setfonts-catalogue.tex}.}
+\end{document}

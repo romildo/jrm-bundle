@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added jrm-setfonts 0.8 for LuaLaTeX and XeLaTeX. The catalogue shows
+  unavailable fonts and preserves the active preset after each preview.
+  Custom presets can be redefined without duplicating catalogue entries.
+
 - Added jrm-fcsection 0.2 with TikZ chapter banners and section labels.
   Fixed the extra argument consumed by section blocks, handled preloaded
   xcolor and added examples for the standard book and article classes.

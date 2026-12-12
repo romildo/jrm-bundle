@@ -1,0 +1,26 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage[none]{jrm-setfonts}
+\definefontpreset{lecture}{
+  main=Latin Modern Roman,
+  sans=Latin Modern Sans,
+  mono=Latin Modern Mono,
+  mono-options={Scale=0.95,Ligatures=NoCommon,
+    BoldFont=lmmonolt10-bold.otf,
+    BoldItalicFont=lmmonolt10-boldoblique.otf},
+  math=Latin Modern Math
+}
+\setfontpreset{lecture}
+\begin{document}
+\section*{Funções e tipos}
+A função identidade devolve o seu argumento.
+\begin{verbatim}
+id :: a -> a
+id x = x
+\end{verbatim}
+\showfontpreset{none}[Compare \textbf{bold} and \emph{italic} with \(x^2+y^2\).]
+\showfontpreset{lecture}[\sampletextalt]
+\setfonts[mono=Latin Modern Mono]
+\restorefontpreset
+The active preset is \texttt{\currentfontpreset}.
+\end{document}
