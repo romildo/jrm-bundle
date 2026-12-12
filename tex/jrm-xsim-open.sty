@@ -6,6 +6,12 @@
   {0.7}
   {Open xsim exercise/solution style with configurable options}
 
+\IfPackageLoadedTF{jrm-xsim-tcolorbox}{%
+  \PackageError{jrm-xsim-open}{Conflicting~XSIM~styles}%
+    {Load~only~one~of~jrm-xsim-open~and~jrm-xsim-tcolorbox.}%
+  \endinput
+}{}
+
 \RequirePackage{xcolor}
 \RequirePackage{needspace}
 \RequirePackage{tikz}
