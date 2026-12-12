@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-linkedlist}
+\input{reference.inc}
+\manual{jrm-linkedlist}{1.1}
+\begin{document}
+\sheet{Reading a linked list}
+Each node has two fields. The tinted field stores a value. The dot in
+the second field starts a pointer to the next node. A ground symbol marks
+the final null pointer. The Portuguese labels identify the head
+(\emph{cabeça}) and tail (\emph{cauda}).
+
+\topic{Install and compile}
+Copy \texttt{tex/jrm-linkedlist.sty} beside your document. Use LaTeX
+2020-10-01 or later with TikZ. Save this as \texttt{lists.tex} and run
+\texttt{latexmk -lualatex lists.tex}. pdfLaTeX and XeLaTeX also work.
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-linkedlist}
+\begin{document}
+\drawLinkedList{2,3,5,7}
+\end{document}
+\end{Code}
+\begin{center}\drawLinkedList{2,3,5,7}\end{center}
+
+\topic{Command and defaults}
+\verb|\drawLinkedList{items}| takes one comma-separated list and creates
+its own TikZ picture. There are no package options or optional arguments.
+Labels are ordinary LaTeX content. Use math delimiters for formulas and
+group any label containing a comma.
+\begin{Code}
+\drawLinkedList{{$(1,a)$},{$(2,b)$},{$(3,c)$}}
+\end{Code}
+\begin{center}\drawLinkedList{{$(1,a)$},{$(2,b)$},{$(3,c)$}}\end{center}
+
+\topic{One element and none}
+\verb|\drawLinkedList{7}| shows a head with a null link and no tail
+brace. Its tail is the empty list. \verb|\drawLinkedList{}| prints
+\texttt{[]} with no nodes or pointers.
+\begin{center}\drawLinkedList{7}\qquad\drawLinkedList{}\end{center}
+
+\source{See \texttt{examples/jrm-linkedlist-tails.tex}. Nodes start at
+1\,cm by 0.7\,cm with a 0.8\,cm gap and expand to fit their contents.
+Long chains stay on one line. Use shorter labels or scale the picture
+with graphicx's \texttt{\string\resizebox}.}
+\end{document}

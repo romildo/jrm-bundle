@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-trainlist}
+\input{reference.inc}
+\manual{jrm-trainlist}{1.1}
+\begin{document}
+\sheet{Lists as trains}
+A locomotive with no wagons stands for \texttt{[]}. In a nonempty
+list, the yellow wagon is the head \(x\). The blue wagons together
+form the tail \(xs\). With a single wagon, \(xs\) is empty.
+
+\topic{Install and compile}
+\installinfo\ Install TikZ. Save this as \texttt{train.tex} and run
+\texttt{latexmk -lualatex train.tex}. pdfLaTeX and XeLaTeX also work.
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-trainlist}
+\begin{document}
+\begin{tikzpicture}[scale=.6,transform shape]
+  \DrawTrainList{0cm}{2}
+\end{tikzpicture}
+\end{document}
+\end{Code}
+\begin{center}
+\begin{tikzpicture}[scale=.6,transform shape]
+  \DrawTrainList{0cm}{2}
+\end{tikzpicture}
+\end{center}
+
+\topic{Command and defaults}
+\verb|\DrawTrainList{shift}{count}| draws one frame inside an existing
+TikZ picture. Both arguments are required. There are no package options.
+\begin{description}
+\item[Shift] A vertical length such as \texttt{0cm} or \texttt{-9cm},
+relative to the picture origin. Each frame is 8.4\,cm high before scaling.
+\item[Count] A nonnegative integer counting wagons only. Use 0 for the
+empty pattern and 1 or more for \texttt{(x:xs)}. Captions are Portuguese.
+\end{description}
+The frame is 16\,cm wide for zero through two wagons and grows for
+longer lists. Reduce the scale and keep \key{transform shape} so the
+labels and wagons shrink with the track.
+\source{See \texttt{examples/jrm-trainlist-patterns.tex} for three cases
+of a recursive Haskell function.}
+
+\sheet{Stacking frames and changing colours}
+\topic{Compare a singleton with its tail}
+Place both calls in the same picture. The second shift leaves a gap
+of 0.6\,cm before scaling. The first train matches \texttt{(x:xs)}.
+Removing its head leaves the second train.
+\begin{Code}
+\begin{tikzpicture}[scale=.5,transform shape]
+  \DrawTrainList{0cm}{1}
+  \DrawTrainList{-9cm}{0}
+\end{tikzpicture}
+\end{Code}
+\begin{center}
+\begin{tikzpicture}[scale=.5,transform shape]
+  \DrawTrainList{0cm}{1}
+  \DrawTrainList{-9cm}{0}
+\end{tikzpicture}
+\end{center}
+\topic{Named colours}
+Use \verb|\colorlet{tlWagonHead}{orange!70}| before drawing to change
+the head colour. Enclose the change and picture in a group for one use.
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Name & HTML & Use\\\midrule
+\key{tlLocoBody} & 607D8B & Engine body\\
+\key{tlLocoCabin} & 90A4AE & Cab\\
+\key{tlLocoRoof} & 263238 & Roof, headings and annotation lines\\
+\key{tlWheel} & 546E7A & Wheels\\
+\key{tlWagonHead} & FFCA28 & First wagon\\
+\key{tlWagonTail} & 81D4FA & Remaining wagons\\
+\key{tlBgFrame} & ECEFF1 & Background\\
+\key{tlBorderFrame} & CFD8DC & Dashed frame\\
+\bottomrule
+\end{tabularx}
+\source{The package registers TikZ pics \key{locomotive} and \key{wagon},
+the \key{wagon color} key (initially white) and the \key{codebox} style
+for framed expressions.}
+\end{document}

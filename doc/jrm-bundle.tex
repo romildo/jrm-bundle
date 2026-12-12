@@ -2,6 +2,7 @@
 \usepackage[a4paper,margin=23mm,top=17mm,bottom=17mm,includefoot]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{jrm-linkedlist,jrm-trainlist}
 \usepackage{jrm-xsim}
 \usepackage{jrm-mintedbox}
 \usepackage{jrm-ghci}
@@ -269,4 +270,33 @@ Without a language package, the default is \texttt{Abstract}.
 If an abstract environment is already defined, the package leaves it
 alone. In particular, articles keep their usual layout.
 \examplefile{jrm-abstract-bilingual}
+\newpage
+\chapterhead{jrm-linkedlist and jrm-trainlist}{Two ways to read the same list}
+Load \verb|\usepackage{jrm-linkedlist,jrm-trainlist}| to compare a
+pointer diagram with a Haskell pattern. Either package also works alone.
+\topic{Where does the next element live?}
+\begin{verbatim}
+\drawLinkedList{2,3,5}
+\end{verbatim}
+\begin{center}\drawLinkedList{2,3,5}\end{center}
+The first value is 2. Following its pointer takes us to the list
+\texttt{[3,5]}. The ground symbol ends the chain.
+\topic{What does the pattern bind?}
+\begin{verbatim}
+\begin{tikzpicture}[scale=.75,transform shape]
+  \DrawTrainList{0cm}{3}
+\end{tikzpicture}
+\end{verbatim}
+\begin{center}
+\begin{tikzpicture}[scale=.75,transform shape]
+  \DrawTrainList{0cm}{3}
+\end{tikzpicture}
+\end{center}
+The three wagons represent the same three elements. In \texttt{(x:xs)},
+\texttt{x} binds to 2 and \texttt{xs} binds to \texttt{[3,5]}.
+The locomotive stays when the list is empty.
+\topic{Try it}
+Remove the first element in each drawing. Repeat until you reach
+\verb|\drawLinkedList{}| and \verb|\DrawTrainList{0cm}{0}|.
+\examplefile{jrm-trainlist-patterns}
 \end{document}

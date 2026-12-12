@@ -1,0 +1,22 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-trainlist}
+\newcount\wagons
+\tikzset{pics/wagon/.prefix code={\global\advance\wagons by 1\relax}}
+\newcommand\trainbox[2]{%
+  \wagons=0
+  \setbox#1=\hbox{\begin{tikzpicture}\DrawTrainList{0cm}{#2}\end{tikzpicture}}}
+\begin{document}
+\trainbox{0}{0}\edef\emptycount{\the\wagons}
+\trainbox{1}{1}\edef\singlecount{\the\wagons}
+\trainbox{2}{2}\edef\paircount{\the\wagons}
+\trainbox{3}{4}\edef\longcount{\the\wagons}
+\setbox4=\hbox{\begin{tikzpicture}
+  \DrawTrainList{0cm}{0}
+  \DrawTrainList{-9cm}{1}
+\end{tikzpicture}}
+\START
+\TYPE{Wagons: \emptycount, \singlecount, \paircount, \longcount}
+\TYPE{Frame expands: \ifdim\wd3>\wd2 yes\else no\fi}
+\TYPE{Stacked: \ifdim\ht4>\ht0 yes\else no\fi}
+\END

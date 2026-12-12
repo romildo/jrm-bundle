@@ -1,12 +1,14 @@
 # jrm-bundle
 
-Five LaTeX packages for teaching materials. Compile examples from the
+Seven LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
 `jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
+| [jrm-linkedlist](tex/jrm-linkedlist.sty) | Values, pointers and the null link | [Successive tails](examples/jrm-linkedlist-tails.tex) |
+| [jrm-trainlist](tex/jrm-trainlist.sty) | Haskell list patterns as trains | [Counting wagons](examples/jrm-trainlist-patterns.tex) |
 | [jrm-abstract](tex/jrm-abstract.sty) | Abstracts in books with language-aware headings | [Portuguese and English](examples/jrm-abstract-bilingual.tex) |
 | [jrm-titlepage](tex/jrm-titlepage.sty) | Book and course covers with an optional logo | [Portuguese book](examples/jrm-titlepage-book.tex) |
 | [jrm-xsim](tex/jrm-xsim.sty) | Exercises, solutions and page references | [Open](examples/jrm-xsim-open.tex) · [Boxed](examples/jrm-xsim-boxed.tex) · [Mixed layouts](examples/jrm-xsim-mixed.tex) |
@@ -21,6 +23,8 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
+| [jrm-linkedlist 1.1](doc/jrm-linkedlist.tex) | Node labels, grouped values and empty lists |
+| [jrm-trainlist 1.1](doc/jrm-trainlist.tex) | Wagon counts, shifts, scaling and colours |
 | [jrm-abstract 0.3](doc/jrm-abstract.tex) | Class compatibility, layout and translated headings |
 | [jrm-titlepage 0.2](doc/jrm-titlepage.tex) | Cover text, logo, palette and page layout |
 | [jrm-xsim 1.0](doc/jrm-xsim.tex) | Choosing templates, migrating documents, numbering, margins, colours and deferred answers |
@@ -28,10 +32,29 @@ initial values, option precedence and troubleshooting.
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the six PDFs. To build them locally, run `l3build doc` from the repository
+for the eight PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Teach list decomposition
+
+Load either diagram package independently or use both with
+`\usepackage{jrm-linkedlist,jrm-trainlist}`. The labels are in Portuguese.
+The first command creates its own picture. The second goes inside a TikZ
+picture, with a vertical shift and a wagon count.
+
+```latex
+\drawLinkedList{2,3,5}
+
+\begin{tikzpicture}[scale=.65,transform shape]
+  \DrawTrainList{0cm}{3}
+\end{tikzpicture}
+```
+
+For this list, the Haskell pattern `(x:xs)` binds `x` to 2 and `xs` to
+`[3,5]`. Use `\drawLinkedList{}` and `\DrawTrainList{0cm}{0}` for the
+empty case.
 
 ## Add an abstract to a book
 
@@ -157,9 +180,10 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The XSIM package requests LaTeX2e 2022-06-01 or newer. The title page package requires LaTeX2e 2020-10-01 or newer. The remaining packages
+The XSIM package requests LaTeX2e 2022-06-01 or newer. The title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
 declare no minimum release date. Earlier distributions have not been verified.
 
+- **List diagrams** require TikZ. The train example also uses geometry.
 - **Abstracts** use only LaTeX. The bilingual example requires English and Brazilian Portuguese Babel support.
 - **Title pages** use geometry, graphicx, xcolor and pgfkeys. The example logo comes from mwe.
 - **XSIM exercises** require XSIM, xcolor, needspace, TikZ, tcolorbox and,
@@ -171,6 +195,8 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
+latexmk -lualatex examples/jrm-linkedlist-tails.tex
+latexmk -lualatex examples/jrm-trainlist-patterns.tex
 latexmk -lualatex examples/jrm-abstract-bilingual.tex
 latexmk -lualatex examples/jrm-titlepage-book.tex
 latexmk -pdf examples/jrm-xsim-open.tex
