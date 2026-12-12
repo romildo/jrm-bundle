@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added jrm-abstract 0.3 for books. It respects existing abstract
+  environments and uses the active language for each heading.
+
 - Added jrm-titlepage 0.2 with the command `\jrmtitlepage`. The cover
   now renders subtitles, handles missing fields, scopes each call and
   preserves the previous geometry and page colour.

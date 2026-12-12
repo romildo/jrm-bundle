@@ -1,0 +1,15 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-abstract}[2026/12/12 v0.3 Abstracts for book classes]
+
+% Leave the class's environment and caption untouched when already defined.
+\@ifundefined{abstract}{%
+  \providecommand{\abstractname}{Abstract}
+  \newenvironment{abstract}
+    {%
+      % Resolve the caption at use time so language changes take effect.
+      \section*{\abstractname}%
+      \begin{quotation}\small
+    }
+    {\end{quotation}}%
+}{}
+\endinput

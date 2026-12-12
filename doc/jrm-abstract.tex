@@ -1,0 +1,89 @@
+\documentclass[11pt,oneside]{book}
+\usepackage{jrm-abstract}
+\usepackage{xcolor}
+\input{reference.inc}
+\manual{jrm-abstract}{0.3}
+\begin{document}
+\sheet{Abstracts in books}
+The standard \texttt{book} class has no \texttt{abstract} environment.
+This package supplies one when needed. If the class or an earlier package
+already defines it, the existing environment and caption remain unchanged.
+
+\topic{Install and compile}
+\installinfo\ The style uses only LaTeX kernel commands.
+Save this example as \texttt{book.tex} and run
+\texttt{latexmk -lualatex book.tex}. pdfLaTeX and XeLaTeX also work.
+\begin{Code}
+\documentclass[oneside]{book}
+\usepackage{jrm-abstract}
+\begin{document}
+\frontmatter
+\begin{abstract}
+We compare two ways of adding the elements of a list.
+The result is the same, but memory use can differ.
+\end{abstract}
+\mainmatter
+\chapter{Lists}
+\end{document}
+\end{Code}
+
+\topic{Rendered result}
+\begin{abstract}
+We compare two ways of adding the elements of a list.
+The result is the same, but memory use can differ.
+\end{abstract}
+
+\topic{Interface and defaults}
+The package has no options. The supplied \texttt{abstract} environment
+takes no arguments. It prints \verb|\section*{\abstractname}|, followed
+by a \verb|\small| body inside \texttt{quotation}. The class controls the
+spacing and margins. You can include several paragraphs. The environment
+does not force a page break or add a contents entry.
+
+\verb|\abstractname| defaults to \texttt{Abstract} if undefined. To change it
+for one abstract, group the environment and
+\verb|\renewcommand{\abstractname}{Summary}| together.
+\source{The standard class definitions in \texttt{article.cls} and
+\texttt{report.cls} supply their own abstracts. Load a preferred abstract
+provider before this package.}
+
+\sheet{Portuguese and English in one book}
+\topic{Use the active language}
+The environment reads \verb|\abstractname| each time it begins.
+Babel supplies the translated caption. The last language in the option
+list below is the main language. The English block temporarily changes it.
+\begin{Code}
+\documentclass[oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[english,brazilian]{babel}
+\usepackage{jrm-abstract}
+\begin{document}
+\frontmatter
+\begin{abstract}
+Este livro apresenta a programação funcional em Haskell.
+\end{abstract}
+\begin{otherlanguage}{english}
+\begin{abstract}
+This book introduces functional programming in Haskell.
+\end{abstract}
+\end{otherlanguage}
+\end{document}
+\end{Code}
+
+\topic{Expected headings}
+The first heading is \textbf{Resumo}. The second is \textbf{Abstract}.
+After the English block, a new abstract again uses \textbf{Resumo}.
+To put the second abstract on a separate page, insert \verb|\clearpage|
+before the language block.
+
+\topic{If a heading or layout differs}
+Check which class or package first defined the environment. The standard
+\texttt{article} and \texttt{report} classes retain their own formatting.
+If a language switch resets a custom heading, redefine
+\verb|\abstractname| inside the language block, before the abstract.
+For a custom class, check that it provides an unnumbered section and a
+\texttt{quotation} environment.
+
+\source{See \texttt{examples/jrm-abstract-bilingual.tex} and the caption
+definitions in Babel's \texttt{brazil.ldf} and \texttt{english.ldf}.}
+\end{document}

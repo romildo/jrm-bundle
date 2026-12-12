@@ -1,0 +1,14 @@
+\input regression-test.tex
+\documentclass{book}
+\usepackage[english,brazilian]{babel}
+\usepackage{jrm-abstract}
+\begin{document}
+\newcommand{\checkheading}[2]{\TYPE{Heading #1 #2}}
+\let\section\checkheading
+\START
+\begin{abstract}Um.\end{abstract}
+\begin{otherlanguage}{english}
+\begin{abstract}Two.\end{abstract}
+\end{otherlanguage}
+\begin{abstract}Três.\end{abstract}
+\END
