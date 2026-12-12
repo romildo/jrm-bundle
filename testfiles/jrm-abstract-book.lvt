@@ -1,0 +1,21 @@
+\input regression-test.tex
+\documentclass{book}
+\usepackage{jrm-abstract}
+\begin{document}
+\edef\normalleading{\the\baselineskip}
+\edef\beforelayout{\the\linewidth/\the\baselineskip}
+\newcommand{\checkheading}[2]{\TYPE{Heading #1 #2}}
+\let\section\checkheading
+\START
+\begin{abstract}
+\TYPE{Narrower: \ifdim\linewidth<\textwidth yes\else no\fi}
+\TYPE{Small: \ifdim\baselineskip<\normalleading yes\else no\fi}
+Text.
+\end{abstract}
+\edef\afterlayout{\the\linewidth/\the\baselineskip}
+\TYPE{Restored: \ifx\beforelayout\afterlayout yes\else no\fi}
+\renewcommand{\abstractname}{Summary}
+\begin{abstract}
+More text.
+\end{abstract}
+\END

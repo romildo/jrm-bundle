@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass{article}
+\let\originalbegin\abstract
+\let\originalend\endabstract
+\let\originalname\abstractname
+\usepackage{jrm-abstract}
+\begin{document}
+\START
+\TYPE{Begin unchanged: \ifx\originalbegin\abstract yes\else no\fi}
+\TYPE{End unchanged: \ifx\originalend\endabstract yes\else no\fi}
+\TYPE{Caption unchanged: \ifx\originalname\abstractname yes\else no\fi}
+\END

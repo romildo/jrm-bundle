@@ -238,4 +238,35 @@ Use \verb|pagecolor=black| for a black cover. The course line uses
 Each call starts with fresh defaults. Omit \verb|date| for today's
 date or use \verb|date={}| to remove the line.
 \examplefile{jrm-titlepage-book}
+\newpage
+\chapterhead{jrm-abstract}{Abstracts in book front matter}
+The standard book class needs an abstract environment. Load
+\texttt{jrm-abstract} and use the usual LaTeX syntax. This example
+puts the Portuguese summary first and the English translation below it.
+\begin{verbatim}
+\documentclass[oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[english,brazilian]{babel}
+\usepackage{jrm-abstract}
+\begin{document}
+\frontmatter
+\begin{abstract}
+Este livro apresenta a programação funcional em Haskell.
+\end{abstract}
+\begin{otherlanguage}{english}
+\begin{abstract}
+This book introduces functional programming in Haskell.
+\end{abstract}
+\end{otherlanguage}
+\mainmatter
+\chapter{Funções}
+\end{document}
+\end{verbatim}
+\topic{Choosing the heading}
+Babel sets \verb|\abstractname| to match the active language.
+Without a language package, the default is \texttt{Abstract}.
+\topic{Using another class}
+If an abstract environment is already defined, the package leaves it
+alone. In particular, articles keep their usual layout.
+\examplefile{jrm-abstract-bilingual}
 \end{document}
