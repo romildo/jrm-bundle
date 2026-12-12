@@ -34,11 +34,10 @@ the manual sources. It supplies the shared page layout and build notes.
 ## Make a book cover
 
 Load `jrm-titlepage` in the preamble and place the command after
-`\begin{document}`. For existing documents using `jrmtitlepage`, install
-the alias file alongside `jrm-titlepage.sty`.
+`\begin{document}`.
 
 ```latex
-\mytitlepage[title={Functional Programming},subtitle={Haskell in practice},
+\jrmtitlepage[title={Functional Programming},subtitle={Haskell in practice},
              author={Ana Silva},course={Computer Science},
              namecolor=white!75!cyan,date={}]
 ```

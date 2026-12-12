@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added jrm-titlepage 0.2 with the original jrmtitlepage alias. The cover
+- Added jrm-titlepage 0.2 with the command `\jrmtitlepage`. The cover
   now renders subtitles, handles missing fields, scopes each call and
   preserves the previous geometry and page colour.
 

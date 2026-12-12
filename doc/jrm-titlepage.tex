@@ -5,14 +5,13 @@
 \manual{jrm-titlepage}{0.2}
 \begin{document}
 \sheet{A cover for a book or course}
-Use \verb|\mytitlepage| at the start of the document. The command makes
+Use \verb|\jrmtitlepage| at the start of the document. The command makes
 one title page with a full background, a title and subtitle above the
 author and course details. The document class controls page numbering.
 
 \topic{Install and compile}
-Copy \texttt{tex/jrm-titlepage.sty} beside your document. Older
-documents using \texttt{jrmtitlepage} also need
-\texttt{jrmtitlepage.sty}. Use LaTeX 2020-10-01 or later for shipout hooks.
+Copy \texttt{tex/jrm-titlepage.sty} beside your document.
+Use LaTeX 2020-10-01 or later for shipout hooks.
 The package loads geometry, graphicx, xcolor and pgfkeys. Load geometry
 first if you need to pass it options.
 
@@ -21,7 +20,7 @@ first if you need to pass it options.
 \usepackage[margin=28mm]{geometry}
 \usepackage{jrm-titlepage}
 \begin{document}
-\mytitlepage[
+\jrmtitlepage[
   title={Functional Programming},
   subtitle={Functions, types and evaluation},
   author={Ana Silva},
@@ -46,7 +45,7 @@ The bundle example uses \texttt{example-image-a} from the mwe distribution.
 Portuguese example with a logo and a custom background.}
 
 \sheet{Command and key reference}
-\verb|\mytitlepage[|\,\textit{key=value, \ldots}\,\verb|]| accepts one
+\verb|\jrmtitlepage[|\,\textit{key=value, \ldots}\,\verb|]| accepts one
 optional list. Enclose values containing commas in braces. All settings
 are local to the call. The command does not read \verb|\title|,
 \verb|\author| or \verb|\date| from the class.
@@ -73,7 +72,7 @@ The original blues are close in tone. A lighter accent improves course
 legibility. Keep the background dark because the remaining text is white.
 \begin{Code}
 \definecolor{deepteal}{HTML}{103D46}
-\mytitlepage[title={Recursion},course={Algorithms},
+\jrmtitlepage[title={Recursion},course={Algorithms},
              pagecolor=deepteal,namecolor=white!75!cyan,date={}]
 \end{Code}
 

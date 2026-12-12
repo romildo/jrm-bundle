@@ -10,7 +10,7 @@
 \definecolor{namecolor}{cmyk}{1,.50,0,.10}
 
 \pgfkeys{%
-  /mytitlepage/.cd,
+  /jrmtitlepage/.cd,
   logo/.store in = \mtp@opt@logo,
   institution/.store in = \mtp@opt@institution,
   course/.store in = \mtp@opt@course,
@@ -22,7 +22,7 @@
   namecolor/.store in = \mtp@opt@namecolor,
 }
 
-\pgfqkeys{/mytitlepage}{%
+\pgfqkeys{/jrmtitlepage}{%
   logo={}, institution={}, course={}, title={}, subtitle={}, author={},
   pagecolor = titlepagecolor,
   namecolor = namecolor,
@@ -36,9 +36,9 @@
     \noindent{\sffamily#2#1\par}%
   \fi}
 
-\newcommand\mytitlepage[1][]{%
+\newcommand\jrmtitlepage[1][]{%
   \begingroup
-  \pgfqkeys{/mytitlepage}{#1}%
+  \pgfqkeys{/jrmtitlepage}{#1}%
   \savegeometry{jrm-titlepage-before}%
   \begin{titlepage}
     \newgeometry{left=5cm}%

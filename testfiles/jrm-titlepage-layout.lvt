@@ -1,14 +1,14 @@
 \input regression-test.tex
 \documentclass{article}
-\usepackage{jrmtitlepage}
+\usepackage{jrm-titlepage}
 \begin{document}
 \newgeometry{left=17mm,right=31mm,top=15mm,bottom=30mm}
 \edef\layout{\the\textwidth/\the\textheight/\the\oddsidemargin/\the\linewidth}
 \newcount\subtitles
 \newcount\dates
 \renewcommand\today{\global\advance\dates by 1 Today}
-\mytitlepage[title={One},subtitle={\global\advance\subtitles by 1 Test},date={},pagecolor=black]
-\mytitlepage[title={Two}]
+\jrmtitlepage[title={One},subtitle={\global\advance\subtitles by 1 Test},date={},pagecolor=black]
+\jrmtitlepage[title={Two}]
 \edef\afterlayout{\the\textwidth/\the\textheight/\the\oddsidemargin/\the\linewidth}
 \START
 \TYPE{Geometry restored: \ifx\layout\afterlayout yes\else no\fi}
