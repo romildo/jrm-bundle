@@ -1,11 +1,11 @@
 \input regression-test.tex
 \documentclass{article}
-\usepackage[within=section,theme=gray]{jrm-xsim-tcolorbox}
+\usepackage[within=section,theme=gray,template=boxed]{jrm-xsim}
 \makeatletter
 \newcommand{\capturestyle}[1]{%
-  \xdef#1{\jrmxsimtcb@value{rule-thickness}/%
-    \jrmxsimtcb@value{exercise-accent-color}/%
-    \jrmxsimtcb@value{solution-background-color}}}
+  \xdef#1{\jrmxsim@value{rule-thickness}/%
+    \jrmxsim@value{exercise-accent-color}/%
+    \jrmxsim@value{solution-background-color}}}
 \makeatother
 \begin{document}
 \section{First}

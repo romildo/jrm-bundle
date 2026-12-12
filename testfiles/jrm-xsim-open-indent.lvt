@@ -1,6 +1,6 @@
 \input regression-test.tex
 \documentclass{article}
-\usepackage[indent-first,left-margin=12pt]{jrm-xsim-open}
+\usepackage[indent-first,left-margin=12pt]{jrm-xsim}
 \xsimsetup{solution/print=true}
 \setlength{\parindent}{18pt}
 % The LuaTeX test engine records actual horizontal positions at shipout.

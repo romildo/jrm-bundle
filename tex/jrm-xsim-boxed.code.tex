@@ -1,0 +1,45 @@
+% Loaded by jrm-xsim.sty
+\cs_new_protected:Npn \__jrmxsim_box_colors:n #1
+  {
+    \colorlet{jrmxsimaccent}{\jrmxsim@value{#1-accent-color}}
+    \colorlet{jrmxsimback}{\jrmxsim@value{#1-background-color}}
+    \tl_if_eq:cnTF {l__jrmxsim_#1-frame-color_tl} {auto}
+      { \colorlet{jrmxsimframe}{jrmxsimaccent!30!white} }
+      { \colorlet{jrmxsimframe}{\jrmxsim@value{#1-frame-color}} }
+    \tl_if_eq:cnTF {l__jrmxsim_#1-rule-color_tl} {auto}
+      { \colorlet{jrmxsimrule}{jrmxsimframe} }
+      { \colorlet{jrmxsimrule}{\jrmxsim@value{#1-rule-color}} }
+  }
+
+\cs_new_protected:Npn \__jrmxsim_box_options:n #1
+  { \tcbset{jrmxsim~overrides/.style={#1}} }
+
+\__jrmxsim_declare_template:nnn {boxed}{
+  \__jrmxsim_auto:nn {title-font}{\normalsize\bfseries}
+  \__jrmxsim_auto:nn {title-rule-thickness}{2pt}
+  \__jrmxsim_box_colors:n {\l__jrmxsim_role_tl}
+  \exp_args:Nv \__jrmxsim_box_options:n {l__jrmxsim_tcolorbox-options_tl}
+  \begin{tcolorbox}[
+    breakable,
+    parbox=false,
+    fonttitle={\jrmxsim@value{title-font}},
+    enhanced~jigsaw,
+    frame~hidden,
+    boxrule=0pt,
+    left=7pt, right=0pt, top=8pt, toptitle=5pt,
+    bottomtitle=5pt, bottom=2pt,
+    boxsep=2pt,
+    borderline~west={\jrmxsim@value{title-rule-thickness}}{0pt}{jrmxsimframe},
+    borderline~north={\jrmxsim@value{title-rule-thickness}}{0pt}{jrmxsimframe},
+    borderline~south={\jrmxsim@value{rule-thickness}}{0pt}{jrmxsimrule},
+    colback=jrmxsimback,
+    colbacktitle=jrmxsimaccent!10!white,
+    coltitle=black,
+    phantom={\__jrmxsim_label:},
+    before~upper={\tl_if_eq:cnF {l__jrmxsim_indent-first_tl}{false}{\hspace*{\parindent}}},
+    title={\jrmxsimtitletext},
+    jrmxsim~overrides,
+  ]%
+}{%
+  \end{tcolorbox}%
+}

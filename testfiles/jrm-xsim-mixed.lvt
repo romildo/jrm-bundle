@@ -1,0 +1,32 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage[solution-template=paragraph]{jrm-xsim}
+\ExplSyntaxOn
+\newcommand\capturelayout[1]{\xdef#1{\l__jrmxsim_active_tl}}
+\ExplSyntaxOff
+\begin{document}
+{\jrmxsimsetup{template=boxed}
+\begin{exercise}[appearance={template=theorem}]
+\capturelayout\first First.
+\end{exercise}
+\begin{solution}[appearance={template=open}]
+\capturelayout\deferred Later.
+\end{solution}
+\begin{exercise}[appearance={tcolorbox-options={coltitle=red,right=3pt}}]
+\capturelayout\second Second.
+\end{exercise}
+}
+\begin{exercise}
+\capturelayout\third Third.
+\end{exercise}
+\begin{solution}[print=true]
+\capturelayout\inlineanswer Answer.
+\end{solution}
+\printsolution{exercise}{1}
+\START
+\TYPE{Override: \first}
+\TYPE{Group default: \second}
+\TYPE{Restored: \third}
+\TYPE{Independent solution: \inlineanswer}
+\TYPE{Deferred override: \deferred}
+\END

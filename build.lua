@@ -1,7 +1,7 @@
 module = "jrm-bundle"
 sourcefiledir = "tex"
-sourcefiles = {"*.sty"}
-installfiles = {"*.sty"}
+sourcefiles = {"*.sty", "*.code.tex"}
+installfiles = {"*.sty", "*.code.tex"}
 docfiledir = "doc"
 typesetfiles = {"jrm-*.tex"}
 docfiles = {"reference.inc"}

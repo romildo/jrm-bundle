@@ -1,13 +1,13 @@
 # jrm-bundle
 
-Four LaTeX packages for teaching materials. Pick the package you
-need and put its `.sty` file from [tex/](tex/) beside your document, or compile one of the
-examples from the repository root.
+Three LaTeX packages for teaching materials. Compile examples from the
+repository root or copy the relevant files from [tex/](tex/) beside your
+document. For `jrm-xsim`, include the main `.sty` file and all four
+`jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
-| [jrm-xsim-open](tex/jrm-xsim-open.sty) | Exercises with open rules, numbered solutions and page references | [Exercise sheet](examples/jrm-xsim-open-themes.tex) |
-| [jrm-xsim-tcolorbox](tex/jrm-xsim-tcolorbox.sty) | Boxed exercises with theorem and run-in alternatives | [Bilingual templates](examples/jrm-xsim-tcolorbox-templates.tex) |
+| [jrm-xsim](tex/jrm-xsim.sty) | Exercises, solutions and page references | [Open](examples/jrm-xsim-open.tex) · [Boxed](examples/jrm-xsim-boxed.tex) · [Mixed layouts](examples/jrm-xsim-mixed.tex) |
 | [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
 | [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
 
@@ -19,28 +19,36 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
-| [jrm-xsim-open 0.7](doc/jrm-xsim-open.tex) | Numbering, local overrides, margin calculations, palette values and deferred solutions |
-| [jrm-xsim-tcolorbox 0.2](doc/jrm-xsim-tcolorbox.tex) | Templates, nested boxes, colours and deferred answers |
+| [jrm-xsim 1.0](doc/jrm-xsim.tex) | Choosing templates, migrating documents, numbering, margins, colours and deferred answers |
 | [jrm-mintedbox 1.2](doc/jrm-mintedbox.tex) | Generated block, file and inline commands, inherited options and box styling |
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the five PDFs. To build them locally, run `l3build doc` from the repository
+for the four PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
 
 ## Choose an exercise style
 
-Load one XSIM style per document. Both offer `\jrmxsimsetup`, a starred
-global variant, `\jrmxsimsetnumbering` and per-body `appearance` overrides.
+Use `\usepackage{jrm-xsim}` for the default `open` layout. This replaces
+`jrm-xsim-open`. For documents using `jrm-xsim-tcolorbox`, switch to
+`\usepackage[template=boxed]{jrm-xsim}`. Preload XSIM with `use-files`
+if you include verbatim code.
 
-- Choose `jrm-xsim-open` for open rules and markers. This leaves boxes
-  inside the body free to split across pages.
-- Choose `jrm-xsim-tcolorbox` for shaded headings and framed bodies.
-  The default `boxstyle` can span pages. For a long inner box switch the
-  outer exercise to `thmstyle`. The `parstyle` template uses a paragraph
-  heading. You can style exercises and solutions separately.
+Choose a layout for both roles with `template` or set them independently.
+
+```latex
+\jrmxsimsetup{exercise-template=boxed,solution-template=paragraph}
+\begin{exercise}[appearance={template=open}]
+Explain the evaluation trace.
+\end{exercise}
+```
+
+Use `open` for rules and markers or `theorem` for a standalone heading
+when an inner code box needs to split across pages. The `boxed` frame
+can split around ordinary text, but a nested box stays together.
+The `paragraph` layout uses the document class's paragraph heading.
 
 ## Write an exercise sheet
 
@@ -49,7 +57,7 @@ Let latexmk finish all passes so the solution page references resolve.
 
 ```latex
 \documentclass{article}
-\usepackage{jrm-xsim-open}
+\usepackage{jrm-xsim}
 \jrmxsimsetnumbering{section}
 \jrmxsimsetup*{title-rule-thickness=0.8pt}
 \begin{document}
@@ -73,14 +81,14 @@ Fourteen.
 - Set `appearance` separately on an exercise and its solution. Keep the
   braces around a list of keys so XSIM treats it as one value.
 
-The body inset defaults to the sum of `marker-width`, `marker-gap` and
+The open body inset defaults to the sum of `marker-width`, `marker-gap` and
 `content-indent`. Set `appearance={left-margin=2em}` on an exercise or
 solution to override it. Nested boxes use the remaining `\linewidth` and
 keep the outer right edge. Leave their width at its default for this behavior.
 
 ### First paragraphs and verbatim code
 
-By default the first paragraph starts flush with the body. To follow the
+In the open layout the first paragraph starts flush with the body. To follow the
 usual Brazilian Portuguese convention, use the preamble below. The first
 paragraph takes the document's `\parindent`. Set it to a nonzero length
 if your class uses zero. An explicit `\noindent` still works.
@@ -89,7 +97,7 @@ if your class uses zero. An explicit `\noindent` still works.
 \usepackage[use-files]{xsim}
 \usepackage{listings}
 \usepackage{minted}
-\usepackage[indent-first=true]{jrm-xsim-open}
+\usepackage[indent-first=true]{jrm-xsim}
 ~~~
 
 Use `\jrmxsimsetup{indent-first=true}` for a group or
@@ -121,13 +129,11 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The boxed style requests LaTeX2e 2022-06-01 or newer. The other packages
+The XSIM package requests LaTeX2e 2022-06-01 or newer. The other packages
 declare no minimum release date. Earlier distributions have not been verified.
 
-- **Boxed exercises** require XSIM, xcolor and tcolorbox. The example uses
-  Babel with English and Brazilian Portuguese, geometry and lipsum.
-- **Open exercises** require XSIM, xcolor, needspace, TikZ and, outside KOMA-Script
-  classes, scrextend. The book example also uses Brazilian Portuguese Babel
+- **XSIM exercises** require XSIM, xcolor, needspace, TikZ, tcolorbox and,
+  outside KOMA-Script classes, scrextend. Examples also use English and Brazilian Portuguese Babel
   support, geometry, microtype, amsmath, lipsum, tcolorbox, listings and minted 3.
 - **Code and transcripts** use xcolor, PGF, tcolorbox and minted 3.
   Install the `latexminted` helper and its Python dependencies, including
@@ -135,8 +141,9 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
-latexmk -pdf examples/jrm-xsim-open-themes.tex
-latexmk -pdf examples/jrm-xsim-tcolorbox-templates.tex
+latexmk -pdf examples/jrm-xsim-open.tex
+latexmk -pdf examples/jrm-xsim-boxed.tex
+latexmk -lualatex examples/jrm-xsim-mixed.tex
 latexmk -lualatex examples/jrm-mintedbox-languages.tex
 latexmk -lualatex examples/jrm-ghci-basic.tex
 ```
@@ -146,6 +153,11 @@ For cross-engine checks, also run `latexmk -pdf examples/jrm-mintedbox-languages
 validation steps and troubleshooting.
 
 ## Development
+
+To add a layout, create `tex/jrm-xsim-<name>.code.tex` following the
+[theorem module](tex/jrm-xsim-theorem.code.tex). Add its name to the
+module list in `jrm-xsim.sty`. Registration supplies all three template
+selectors. Keep numbering, translations and shared settings in the main file.
 
 Create short-lived branches from `main` and open pull requests against it.
 Use Git tags for releases.

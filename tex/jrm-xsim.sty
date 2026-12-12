@@ -1,0 +1,225 @@
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{jrm-xsim}[2026/12/12 v1.0 XSIM exercise and solution templates]
+
+\RequirePackage{xsim}
+\RequirePackage{needspace}
+\@ifundefined{KOMAClassName}{\RequirePackage{scrextend}}{}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+% Public color hook; redefine with \renewcommand*\exercisecolor{<color>}
+\providecommand*\exercisecolor{blue}
+
+\ExplSyntaxOn
+% Each template runs in an XSIM group. Local overrides therefore expire
+% with the body, including when XSIM prints a saved solution later.
+\bool_new:N \l__jrmxsim_global_bool
+\cs_new_protected:Npn \__jrmxsim_store:nn #1#2
+  {
+    \bool_if:NTF \l__jrmxsim_global_bool
+      { \tl_gset:cn { l__jrmxsim_#1_tl } {#2} }
+      { \tl_set:cn  { l__jrmxsim_#1_tl } {#2} }
+  }
+\clist_map_inline:nn
+  {
+    left-margin, marker-width, marker-gap, content-indent, marker-height,
+    title-rule-gap, title-after-skip, needspace, tcolorbox-options,
+    title-font, title-rule-thickness, rule-thickness,
+    exercise-accent-color, solution-accent-color,
+    exercise-frame-color, solution-frame-color,
+    exercise-background-color, solution-background-color,
+    exercise-rule-color, solution-rule-color
+  }
+  {
+    \tl_new:c { l__jrmxsim_#1_tl }
+    \keys_define:nn { jrmxsim/style }
+      { #1 .code:n = { \__jrmxsim_store:nn {#1} {##1} } }
+  }
+\keys_define:nn { jrmxsim/style }
+  {
+    template .choice:,
+    exercise-template .choice:,
+    solution-template .choice:,
+    marker-anchor .choices:nn = {text,body}
+      { \__jrmxsim_store:nn {marker-anchor} {#1} },
+    indent-first .choices:nn = {auto,true,false}
+      { \__jrmxsim_store:nn {indent-first} {#1} },
+    indent-first .default:n = true,
+    theme .choice:,
+    theme / default .code:n =
+      { \__jrmxsim_palette:nnnn {black}{\exercisecolor}{black!35}{blue!45!black} },
+    theme / gray .code:n =
+      { \__jrmxsim_palette:nnnn {black}{black}{black!45}{black!45} },
+    theme / warm .code:n =
+      { \__jrmxsim_palette:nnnn {brown}{orange!80!black}{brown!40}{orange!45!black} },
+    theme / blue .code:n =
+      { \__jrmxsim_palette:nnnn {blue}{cyan!70!black}{blue!55!black}{cyan!50!black} }
+  }
+\cs_new_protected:Npn \__jrmxsim_palette:nnnn #1#2#3#4
+  {
+    \__jrmxsim_store:nn {exercise-accent-color}{#1}
+    \__jrmxsim_store:nn {solution-accent-color}{#2}
+    \__jrmxsim_store:nn {exercise-open-color}{#3}
+    \__jrmxsim_store:nn {solution-open-color}{#4}
+  }
+\cs_new:Npn \jrmxsim@value #1 { \tl_use:c {l__jrmxsim_#1_tl} }
+\cs_new_protected:Npn \__jrmxsim_auto:nn #1#2
+  {
+    \tl_if_eq:cnT {l__jrmxsim_#1_tl} {auto}
+      { \tl_set:cn {l__jrmxsim_#1_tl} {#2} }
+  }
+
+% Registration adds a choice for both roles and a matched pair of actions.
+\cs_new_protected:Npn \__jrmxsim_declare_template:nnn #1#2#3
+  {
+    \keys_define:nn { jrmxsim/style }
+      {
+        template/#1 .meta:n = {exercise-template=#1,solution-template=#1},
+        exercise-template/#1 .code:n = { \__jrmxsim_store:nn {exercise-template}{#1} },
+        solution-template/#1 .code:n = { \__jrmxsim_store:nn {solution-template}{#1} }
+      }
+    \cs_new_protected:cpn {__jrmxsim_#1_begin:} {#2}
+    \cs_new_protected:cpn {__jrmxsim_#1_end:} {#3}
+  }
+\clist_map_inline:nn {open,boxed,theorem,paragraph}
+  { \file_input:n {jrm-xsim-#1.code.tex} }
+
+\NewDocumentCommand \jrmxsimsetup { s m }
+  {
+    \IfBooleanTF{#1}{\bool_set_true:N \l__jrmxsim_global_bool}
+      {\bool_set_false:N \l__jrmxsim_global_bool}
+    \keys_set:nn { jrmxsim/style } {#2}
+    \bool_set_false:N \l__jrmxsim_global_bool
+  }
+\tl_new:N \g__jrmxsim_within_tl
+\NewDocumentCommand \jrmxsimsetnumbering { m }
+  { \tl_gset:Nn \g__jrmxsim_within_tl {#1} }
+\keys_define:nn { jrmxsim/style }
+  {
+    within .code:n = { \jrmxsimsetnumbering{#1} },
+    within .initial:n = auto
+  }
+\jrmxsimsetup*{
+  template=open, theme=default, title-font=auto, indent-first=auto,
+  left-margin=auto, marker-width=2.5pt, marker-gap=0.8em,
+  content-indent=0pt, marker-height=1.2\baselineskip, marker-anchor=text,
+  title-rule-gap=0.45ex, title-after-skip=0.5\baselineskip,
+  needspace=4\baselineskip, tcolorbox-options={},
+  title-rule-thickness=auto, rule-thickness=1pt,
+  exercise-frame-color=auto, solution-frame-color=auto,
+  exercise-rule-color=auto, solution-rule-color=auto,
+  exercise-background-color=white, solution-background-color=white
+}
+\ProcessKeyOptions [ jrmxsim/style ]
+\keys_define:nn { jrmxsim/style } { within .undefine: }
+\msg_new:nnn {jrm-xsim}{unknown-counter}
+  { Counter~'#1'~is~undefined.~Leaving~XSIM~numbering~unchanged. }
+\AtBeginDocument{
+  \str_case:VnF \g__jrmxsim_within_tl
+    {
+      {auto}{\cs_if_exist:cT {c@chapter}{\xsimsetup{exercise/within=chapter}}}
+      {none}{}
+    }
+    {
+      \cs_if_exist:cTF {c@\g__jrmxsim_within_tl}
+        { \exp_args:Ne \xsimsetup {exercise/within=\g__jrmxsim_within_tl} }
+        { \msg_warning:nnx {jrm-xsim}{unknown-counter}
+            {\g__jrmxsim_within_tl} }
+    }
+}
+\DeclareExerciseProperty{appearance}
+\DeclareExerciseProperty{jrmxsim-solution-appearance}
+\keys_define:nn { xsim/solution }
+  {
+    % XSIM parses solution keys before assigning the template's public ID.
+    appearance .code:n =
+      { \exp_args:NVV \ExerciseSetProperty
+          \g_xsim_exercise_type_tl \g_xsim_exercise_id_tl
+          {jrmxsim-solution-appearance} {#1} }
+  }
+\cs_new:Npn \jrmxsimtitletext
+  {
+    \XSIMmixedcase{\GetExerciseName}~
+    \IfInsideSolutionTF
+      {
+        \XSIMtranslate{to}~\GetExerciseParameter{exercise-name}~
+        \GetExerciseProperty{counter}~
+        \XSIMtranslate{on-page}~\pageref{ex:\ExerciseID}
+      }
+      { \GetExerciseProperty{counter} }
+    \GetExercisePropertyT{subtitle}{:\nobreakspace\PropertyValue}
+  }
+
+\cs_new_protected:Npn \__jrmxsim_label:
+  { \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}} }
+
+% Resolve at print time so deferred solutions use their own appearance.
+\tl_new:N \l__jrmxsim_active_tl
+\tl_new:N \l__jrmxsim_role_tl
+\cs_new_protected:Npn \__jrmxsim_begin:nn #1#2
+  {
+    \tl_set:Nn \l__jrmxsim_role_tl {#1}
+    \GetExercisePropertyT{#2}
+      { \keys_set:nV {jrmxsim/style} \PropertyValue }
+    \tl_set_eq:Nc \l__jrmxsim_active_tl {l__jrmxsim_#1-template_tl}
+    \use:c {__jrmxsim_\l__jrmxsim_active_tl _begin:}
+  }
+\DeclareExerciseEnvironmentTemplate{jrm}
+  {
+    \group_begin:
+    \IfInsideSolutionTF
+      { \__jrmxsim_begin:nn {solution}{jrmxsim-solution-appearance} }
+      { \__jrmxsim_begin:nn {exercise}{appearance} }
+  }
+  {
+    \use:c {__jrmxsim_\l__jrmxsim_active_tl _end:}
+    \group_end:
+  }
+
+% xsim setup
+% -----------------------------------------------------------------------------
+
+\xsimsetup
+  {
+    exercise/template = jrm,
+    solution/template = jrm,
+    exercise/end-hook =
+      {
+        \ifcsname r@sol:\ExerciseID\endcsname
+          \par\smallskip\small\itshape\raggedleft
+          (\XSIMtranslate{solution-on-page}~\pageref{sol:\ExerciseID})%
+        \fi
+      }
+  }
+
+% -----------------------------------------------------------------------------
+% Translations
+% -----------------------------------------------------------------------------
+
+\DeclareExerciseTranslation{Fallback}{to}{to}
+\DeclareExerciseTranslation{English}{to}{to}
+\DeclareExerciseTranslation{Portuguese}{to}{do}
+
+\DeclareExerciseTranslation{Fallback}{on-page}{on~page}
+\DeclareExerciseTranslation{English}{on-page}{on~page}
+\DeclareExerciseTranslation{Portuguese}{on-page}{na~página}
+
+\DeclareExerciseTranslation{Fallback}{solution-on-page}{Solution~on~page}
+\DeclareExerciseTranslation{English}{solution-on-page}{Solution~on~page}
+\DeclareExerciseTranslation{Portuguese}{solution-on-page}{Solução~na~página}
+
+\DeclareExerciseTranslation{Portuguese}{exercise}{exercício}
+\DeclareExerciseTranslation{Portuguese}{exercises}{exercícios}
+\DeclareExerciseTranslation{Portuguese}{solution}{solução}
+\DeclareExerciseTranslation{Portuguese}{solutions}{soluções}
+\DeclareExerciseTranslation{Portuguese}{default-heading}
+  {
+    \XSIMmixedcase{\GetExerciseParameter{solutions-name}}~dos~
+    \XSIMmixedcase{\GetExerciseParameter{exercises-name}}
+  }
+
+\ExplSyntaxOff
+
+\endinput

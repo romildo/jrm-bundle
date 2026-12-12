@@ -1,20 +1,22 @@
 \documentclass[11pt]{article}
-\usepackage{jrm-xsim-open}
+\usepackage{jrm-xsim}
 \input{reference.inc}
-\manual{jrm-xsim-open}{0.7}
+\manual{jrm-xsim}{1.0}
 \xsimsetup{solution/print=true}
 \begin{document}
 \sheet{Exercises and solutions}
-Use this package to give XSIM exercises and answers an open layout.
-The heading, vertical marker and closing rule frame the text without
+Choose open, boxed, theorem or paragraph layouts independently. In the default open layout,
+the heading, vertical marker and closing rule frame the text without
 enclosing it in a box. Long bodies can span pages.
 
 \textbf{Find it here}\quad 1 Quick start \quad 2 Commands and numbering
 \quad 3 Layout keys\par
-4 Themes and colour values \quad 5 Answer keys, verbatim input and troubleshooting
+4 Themes and colour values \quad 5 Answer keys, verbatim input \quad 6 Templates and migration
 
 \topic{Install and compile}
-\installinfo\ The style loads xcolor, needspace, TikZ and XSIM.
+Copy \texttt{jrm-xsim.sty} and all four \texttt{jrm-xsim-*.code.tex} files
+from \texttt{tex/} beside your document. Use LaTeX 2022-06-01 or newer.
+The style loads xcolor, needspace, TikZ, tcolorbox and XSIM.
 Outside KOMA-Script classes it also loads scrextend for \texttt{addmargin}.
 No external highlighter is required for ordinary exercises.
 Save the following as \texttt{lesson.tex} and run
@@ -23,7 +25,7 @@ Save the following as \texttt{lesson.tex} and run
 \topic{A complete document with an inline answer}
 \begin{Code}
 \documentclass{article}
-\usepackage{jrm-xsim-open}
+\usepackage{jrm-xsim}
 \xsimsetup{solution/print=true}
 \begin{document}
 \begin{exercise}[subtitle={Consecutive numbers}]
@@ -45,16 +47,16 @@ Then \(2n+1=17\), so the pair is 8 and 9.
 \end{solution}
 The solution uses a separate palette. Its opening and closing markers
 align with the indented body. The exercise uses the outer text edge.
-\source{See \texttt{examples/jrm-xsim-open-themes.tex}.
+\source{See \texttt{examples/jrm-xsim-open.tex}.
 The bundle checks that sheet with pdfLaTeX, LuaLaTeX and XeLaTeX.}
 
 \sheet{Commands and numbering}
 \topic{Choose the scope}
 \begin{Code}
-\usepackage[within=section,theme=gray]{jrm-xsim-open}
+\usepackage[within=section,theme=gray]{jrm-xsim}
 \jrmxsimsetup*{marker-gap=1em}
 \end{Code}
-All appearance keys on pages 3 and 4 are available as package options,
+All appearance keys on pages 3, 4 and 6 are available as package options,
 setup keys and local overrides. Separate keys with commas. Enclose a
 value in braces if it contains commas.
 
@@ -92,10 +94,10 @@ at the start of the document. The last preamble setting wins.
 Counter name & Use a defined counter such as \texttt{section} or \texttt{subsection}. A missing counter produces a warning and the setting is ignored.\\
 \bottomrule
 \end{tabularx}\par
-\source{See \texttt{tex/jrm-xsim-open.sty}, public configuration,
+\source{See \texttt{tex/jrm-xsim.sty}, public configuration,
 automatic numbering policy and current style resolution.}
 
-\sheet{Layout keys and initial values}
+\sheet{Open layout and effective defaults}
 \topic{Body and marker geometry}
 \small
 \par\begin{tabularx}{\linewidth}{@{}llX@{}}
@@ -123,7 +125,7 @@ moves 12\,pt. Keep the inset smaller than the available width.
 \key{title-rule-thickness} & \key{0.6pt} & Stroke width of both rules and both vertical marks.\\
 \key{title-rule-gap} & \key{0.45ex} & Distance below the title to its rule.\\
 \key{title-after-skip} & \texttt{0.5\string\baselineskip} & Vertical skip after the heading.\\
-\key{rule-thickness} & \key{0.45pt} & Stored only in v0.7. Use \key{title-rule-thickness} for a visible change.\\
+
 \key{needspace} & \texttt{4\string\baselineskip} & Space requested before the heading using \texttt{\string\Needspace*}. Increase for tall headings.\\
 \bottomrule
 \end{tabularx}\par
@@ -137,62 +139,59 @@ KOMA-Script's \texttt{addmargin}. Both modes narrow nested boxes and lists.
 \href{https://ctan.org/pkg/needspace}{needspace manual}.}
 
 \sheet{Themes and colour values}
-\texttt{theme} accepts \texttt{default}, \texttt{gray}, \texttt{blue}
-and \texttt{warm}. The initial choice is \texttt{default}. An unrecognised
-name also selects that palette. Each selection assigns all eight colours.
-Set a theme first, then override individual colours.
+Set \key{theme} to \key{default} (initial), \key{gray}, \key{blue} or
+\key{warm}. Each theme sets the boxed accents and the automatic open
+strokes. Explicit frame, background and rule colours survive theme changes.
+Choose the theme before setting custom accents.
 
-\topic{Which colour changes the drawing?}
-The two \texttt{frame-color} keys below control the visible rules and
-vertical marks. The remaining six are accepted and stored in v0.7.
-The open template leaves the background transparent and uses the current
-text colour for the heading unless \texttt{title-font} changes it.
+\topic{Colour keys by role}
 \small
-\par\begin{tabularx}{\linewidth}{@{}llX@{}}
-\toprule Key & Initial value & Used by the open template\\\midrule
-\key{exercise-frame-color} & \key{black!35} & Exercise strokes\\
-\key{solution-frame-color} & \key{blue!45!black} & Solution strokes\\
-\key{exercise-accent-color} & \key{black!65} & Stored only\\
-\key{solution-accent-color} & \key{blue!70!black} & Stored only\\
-\key{exercise-background-color} & \key{black!8} & Stored only\\
-\key{solution-background-color} & \key{blue!12} & Stored only\\
-\key{exercise-rule-color} & \key{black!25} & Stored only\\
-\key{solution-rule-color} & \key{blue!35!black} & Stored only\\
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Default & Effect\\\midrule
+\key{exercise-frame-color} & \key{auto} & Open strokes or boxed top and left edges.\\
+\key{solution-frame-color} & \key{auto} & Same for answers.\\
+\key{exercise-accent-color} & \key{black} & Boxed title tint and automatic frame.\\
+\key{solution-accent-color} & \verb|\exercisecolor| & Same for answers.\\
+\key{exercise-background-color} & \key{white} & Boxed body fill.\\
+\key{solution-background-color} & \key{white} & Boxed answer fill.\\
+\key{exercise-rule-color} & \key{auto} & Boxed bottom edge, initially the frame colour.\\
+\key{solution-rule-color} & \key{auto} & Same for answers.\\
 \bottomrule
-\end{tabularx}\par
+\end{tabularx}
 \normalsize
-\topic{Palette values by role}
-The swatches show the actual frame colour. Each entry is an xcolor
-expression. E denotes an exercise and S a solution.
-\newcommand{\palette}[6]{\textcolor{#4}{\rule{1.2em}{1ex}}~#1 & #2 & #3 & #4 & #5 & #6\\}
-\par{\small\ttfamily\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
-\toprule Theme & & Accent & Frame & Background & Rule\\\midrule
-\palette{default}{E}{black!65}{black!35}{black!8}{black!25}
-\palette{default}{S}{blue!70!black}{blue!45!black}{blue!12}{blue!35!black}
-\palette{gray}{E}{black!70}{black!45}{black!10}{black!30}
-\palette{gray}{S}{black!70}{black!45}{black!10}{black!30}
-\palette{blue}{E}{blue!80!black}{blue!55!black}{blue!10}{blue!45!black}
-\palette{blue}{S}{cyan!60!black}{cyan!50!black}{cyan!10}{cyan!45!black}
-\palette{warm}{E}{brown!75!black}{brown!40}{brown!9}{brown!28}
-\palette{warm}{S}{orange!65!black}{orange!45!black}{orange!12}{orange!35!black}
+The boxed title background mixes 10\% accent with white. Its automatic
+frame uses 30\% accent. The default solution accent is blue.
+Use \verb|\renewcommand*{\exercisecolor}{teal}| to change it.
+The open body stays transparent. Theorem and paragraph use document colours.
+
+\topic{Palette values}
+\begin{tabularx}{\linewidth}{@{}llXX@{}}
+\toprule Theme & Role & Open frame & Boxed accent\\\midrule
+default & Exercise & black!35 & black\\
+        & Solution & blue!45!black & \verb|\exercisecolor|\\
+gray & Exercise & black!45 & black\\
+     & Solution & black!45 & black\\
+blue & Exercise & blue!55!black & blue\\
+     & Solution & cyan!50!black & cyan!70!black\\
+warm & Exercise & brown!40 & brown\\
+     & Solution & orange!45!black & orange!80!black\\
 \bottomrule
-\end{tabular*}\par}
+\end{tabularx}
+
 \topic{Override one role}
 \begin{Code}
 \jrmxsimsetup{theme=gray,solution-frame-color=teal!70!black,
               title-rule-thickness=0.8pt}
 \end{Code}
-Exercises retain their grey stroke. Solutions use teal. Both use 0.8\,pt lines.
-\source{See \texttt{tex/jrm-xsim-open.sty}, theme assignments and the
-drawing routines for the title ornament and closing rule.}
+Set \key{solution-frame-color=auto} to follow the palette again.
+\source{See the palette definitions in \texttt{tex/jrm-xsim.sty}.}
 
 \sheet{Answer keys and embedded material}
 \topic{Move solutions to the end}
 Place answers after their exercises. Omit the inline
 \verb|\xsimsetup{solution/print=true}| setting from page 1 and add
 \verb|\printsolutions| where the answer key belongs. These are XSIM
-commands. The style selects the \texttt{jrmopen} template for both roles.
+commands. The style selects the \texttt{jrm} template for both roles.
 The optional XSIM \texttt{subtitle} property appears after the number
 and is reused in the solution heading.
 
@@ -205,7 +204,7 @@ files must remain writable and available between passes.
 \documentclass{article}
 \usepackage[use-files]{xsim}
 \usepackage{listings}
-\usepackage[indent-first=true]{jrm-xsim-open}
+\usepackage[indent-first=true]{jrm-xsim}
 \begin{document}
 \begin{exercise}[subtitle={Evaluation}]
 What does the function return for 7?
@@ -220,7 +219,7 @@ The result is 14.
 \end{document}
 \end{Code}
 Keep each closing environment command on its own line. For a breakable
-tcolorbox, load its breakable library and use the default width so that
+tcolorbox, the style loads the breakable library. Use the default width so that
 the box follows the current body margins.
 
 \topic{References and language}
@@ -239,4 +238,53 @@ option of the same name is stored separately as
 \source{See \href{https://ctan.org/pkg/xsim}{XSIM}, especially package options,
 properties and printing solutions. The \texttt{use-files} switch is defined
 at load time in \texttt{xsim.sty}.}
+
+\sheet{Templates and migration}
+\key{template} sets both roles, initially \key{open}. Set
+\key{exercise-template} or \key{solution-template} afterwards to change one.
+The last setting for each role wins. Use the same keys in \key{appearance}
+to change one body. Keep XSIM's template set to \key{jrm} for dispatch.
+
+\topic{Migrating a document}
+Replace either former package with \verb|\usepackage{jrm-xsim}|. Install
+all five files. Replace old XSIM template settings with the names below
+in \verb|\jrmxsimsetup|. For verbatim material preload XSIM as on page 5,
+including when migrating from \texttt{jrm-xsim-tcolorbox}.
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Former & Current & Behaviour\\\midrule
+\key{jrmopen} & \key{open} & Default for books with long code boxes.\\
+\key{boxstyle} & \key{boxed} & Breakable outer frame. Inner boxes cannot split.\\
+\key{thmstyle} & \key{theorem} & Bold slanted heading above unboxed text.\\
+\key{parstyle} & \key{paragraph} & Uses the class's unnumbered paragraph heading.\\
+\bottomrule
+\end{tabularx}
+\topic{Mixing layouts}
+\begin{Code}
+\jrmxsimsetup{exercise-template=boxed,solution-template=paragraph,
+              tcolorbox-options={right=5pt,coltitle=teal}}
+\begin{exercise}[subtitle={Identity}]
+What does the identity function return?
+\end{exercise}
+\begin{solution}[print=true]
+Its argument.
+\end{solution}
+\end{Code}
+{\jrmxsimsetup{exercise-template=boxed,solution-template=paragraph,
+              tcolorbox-options={right=5pt,coltitle=teal}}
+\begin{exercise}[subtitle={Identity}]
+What does the identity function return?
+\end{exercise}
+\begin{solution}[print=true]
+Its argument.
+\end{solution}
+}
+\topic{Template defaults}
+\key{indent-first}, \key{title-font} and \key{title-rule-thickness} start at
+\key{auto}. Page 3 gives open values. Boxed uses true,
+\verb|\normalsize\bfseries| and 2\,pt for the top and left edges.
+\key{rule-thickness} controls the boxed bottom edge only (1\,pt).
+\key{tcolorbox-options} is initially empty. Native options apply last and
+can replace the title, indentation or label hook. Theorem and paragraph
+use their own heading and spacing conventions.
+\source{See \texttt{examples/jrm-xsim-mixed.tex} for all four layouts.}
 \end{document}
