@@ -79,3 +79,14 @@ latexmk -lualatex test-jrm-ghci.tex
 For cross-engine checks, also run `latexmk -pdf test-mintedbox.tex` and
 `latexmk -xelatex test-mintedbox.tex`. See [AGENTS.md](AGENTS.md) for
 validation steps and troubleshooting.
+
+## License
+
+Copyright © 2026 José Romildo Malaquias and contributors.
+
+You may distribute or modify jrm-bundle under the
+[LaTeX Project Public License](LICENSE), version 1.3c or any later version.
+The work has LPPL maintenance status `maintained`. The current maintainer
+is [José Romildo Malaquias](https://github.com/romildo).
+The work consists of the tracked project files in this repository and the
+documentation and examples generated from them.
