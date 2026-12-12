@@ -1,0 +1,42 @@
+\documentclass[11pt,oneside]{book}
+\usepackage[use-files]{xsim}
+\usepackage{listings}
+\usepackage[solution-template=paragraph,indent-first]{jrm-xsim}
+\lstset{language=Haskell,basicstyle=\ttfamily\small}
+\begin{document}
+\chapter{Folds}
+\begin{exercise}[subtitle={Accumulating a sum},appearance={template=boxed,
+  theme=blue,tcolorbox-options={right=6pt,coltitle=blue!50!black}}]
+What value does this expression produce?
+\begin{lstlisting}
+foldl (+) 0 [1..30]
+\end{lstlisting}
+\end{exercise}
+\begin{solution}[print=true]
+The sum of the first thirty positive integers is \(30\cdot31/2=465\).
+\end{solution}
+
+% The open layout lets the trace itself split across pages.
+\begin{exercise}[subtitle={Tracing evaluation}]
+Compare the following trace with the evaluation of the first expression.
+\begin{tcolorbox}[breakable,title={Left fold with a strict accumulator},
+  colback=blue!2,colframe=blue!45!black]
+\begin{lstlisting}
+import Data.List (foldl')
+total = foldl' (+) 0 [1..30]
+\end{lstlisting}
+\foreach \n in {1,...,30}{%
+  \pgfmathtruncatemacro{\previous}{(\n-1)*\n/2}%
+  \pgfmathtruncatemacro{\current}{(\n+1)*\n/2}%
+  \par\medskip\noindent Step \n\quad
+  \(\previous + \n = \current\)\par
+}
+\end{tcolorbox}
+Why might the strict version use less memory on a large list?
+\end{exercise}
+\begin{solution}[appearance={template=theorem}]
+For integer addition the strict fold evaluates each partial sum before
+continuing. A lazy fold can build a chain of suspended additions.
+\end{solution}
+\printsolution{exercise}{2}
+\end{document}

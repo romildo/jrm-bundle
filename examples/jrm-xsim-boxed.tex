@@ -3,7 +3,8 @@
 \usepackage[brazilian,english]{babel}
 \usepackage[a4paper,margin=25mm]{geometry}
 \usepackage[auto-lang=false]{lipsum}
-\usepackage[within=auto,theme=default]{jrm-xsim-tcolorbox}
+\usepackage[use-files]{xsim}
+\usepackage[within=auto,theme=default,template=boxed]{jrm-xsim}
 
 \begin{document}
 \chapter{Boxed exercises}
@@ -43,7 +44,7 @@ double x = x + x
 
 \clearpage
 \section{Theorem and paragraph templates}
-\xsimsetup{exercise/template=thmstyle,solution/template=parstyle}
+\jrmxsimsetup{exercise-template=theorem,solution-template=paragraph}
 \begin{exercise}[subtitle={Powers of two}]
 Prove that \(2^n\) is even for every integer \(n\geq 1\).
 \end{exercise}
@@ -64,7 +65,7 @@ Compare your choices with a partner.
 \end{exercise}
 
 \clearpage
-\xsimsetup{exercise/template=boxstyle,solution/template=boxstyle}
+\jrmxsimsetup{template=boxed}
 \jrmxsimsetup{theme=gray,indent-first=false}
 \begin{exercise}[subtitle={A long boxed exercise}]
 The outer box can also split when the content is ordinary text.

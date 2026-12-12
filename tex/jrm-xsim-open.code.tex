@@ -1,0 +1,119 @@
+% Loaded by jrm-xsim.sty
+\dim_new:N \l__jrmxsim_body_offset_dim
+\dim_new:N \l__jrmxsim_title_anchor_dim
+\dim_new:N \l__jrmxsim_title_text_width_dim
+\bool_new:N \l__jrmxsim_indent_first_bool
+
+\cs_new_protected:Npn \__jrmxsim_compute_geometry:
+  {
+    \tl_if_eq:cnTF {l__jrmxsim_left-margin_tl} { auto }
+      {
+        \dim_set:Nn \l__jrmxsim_body_offset_dim
+          {
+            \jrmxsim@value{marker-width}
+            + \jrmxsim@value{marker-gap}
+            + \jrmxsim@value{content-indent}
+          }
+      }
+      {
+        \dim_set:Nn \l__jrmxsim_body_offset_dim
+          { \jrmxsim@value{left-margin} }
+      }
+
+    \tl_if_eq:cnTF {l__jrmxsim_marker-anchor_tl} {text}
+      { \dim_zero:N \l__jrmxsim_title_anchor_dim }
+      { \dim_set_eq:NN \l__jrmxsim_title_anchor_dim \l__jrmxsim_body_offset_dim }
+
+    \dim_set:Nn \l__jrmxsim_title_text_width_dim
+      { \linewidth - \l__jrmxsim_title_anchor_dim }
+  }
+
+\cs_new_protected:Npn \jrmxsimtitleornament:n #1
+  {
+    \par\noindent
+    \group_begin:
+      \begin{tikzpicture}[trim~left=0pt,trim~right=\linewidth]
+        \node
+          [
+            anchor = north~west,
+            inner~sep = 0pt,
+            outer~sep = 0pt,
+            align = left,
+            text~width = \dim_use:N \l__jrmxsim_title_text_width_dim
+          ]
+          (jrmxsimtitle)
+          at (\dim_use:N \l__jrmxsim_title_anchor_dim,0pt)
+          { \jrmxsim@value{title-font} #1 };
+        \draw
+          [ color = jrmxsimframe, line~width = \jrmxsim@value{title-rule-thickness} ]
+          ([yshift = -\jrmxsim@value{title-rule-gap}] jrmxsimtitle.south~west)
+          --
+          ([yshift = -\jrmxsim@value{title-rule-gap}] jrmxsimtitle.south~east);
+        \draw
+          [ overlay, color = jrmxsimframe, line~width = \jrmxsim@value{title-rule-thickness}, shorten~<= -0.5\pgflinewidth ]
+          ([yshift = -\jrmxsim@value{title-rule-gap}] jrmxsimtitle.south~west)
+          --
+          ++(0pt,-\jrmxsim@value{marker-height});
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \jrmxsimclosingrule:
+  {
+    \noindent
+    \group_begin:
+      \begin{tikzpicture}[trim~left=0pt,trim~right=\linewidth]
+        \draw
+          [ color = jrmxsimframe, line~width = \jrmxsim@value{title-rule-thickness} ]
+          (\dim_use:N \l__jrmxsim_title_anchor_dim, 0pt)
+          --
+          (\linewidth, 0pt);
+        \draw
+          [ overlay, color = jrmxsimframe, line~width = \jrmxsim@value{title-rule-thickness}, shorten~<= -0.5\pgflinewidth ]
+          (\dim_use:N \l__jrmxsim_title_anchor_dim, 0pt)
+          --
+          ++(0pt, 0.25*\jrmxsim@value{marker-height});
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\__jrmxsim_declare_template:nnn {open}
+  {
+    \__jrmxsim_auto:nn {title-font}{\normalfont\bfseries}
+    \__jrmxsim_auto:nn {title-rule-thickness}{0.6pt}
+    \__jrmxsim_auto:nn {\l__jrmxsim_role_tl-frame-color}
+      {\jrmxsim@value{\l__jrmxsim_role_tl-open-color}}
+    \colorlet{jrmxsimframe}{\jrmxsim@value{\l__jrmxsim_role_tl-frame-color}}
+    \tl_if_eq:cnTF {l__jrmxsim_indent-first_tl} {true}
+      { \bool_set_true:N \l__jrmxsim_indent_first_bool }
+      { \bool_set_false:N \l__jrmxsim_indent_first_bool }
+    \__jrmxsim_compute_geometry:
+    \par\addvspace{\baselineskip}%
+    \Needspace*{\jrmxsim@value{needspace}}%
+    \__jrmxsim_label:
+    \jrmxsimtitleornament:n { \jrmxsimtitletext }%
+    \par\nobreak\vspace{\jrmxsim@value{title-after-skip}}%
+    \par
+    \bool_if:NTF \l__jrmxsim_indent_first_bool
+      {
+        % Use the geometry of LaTeX's \list without its initial \item,
+        % which strips the first indent. Let TeX handle \noindent and
+        % block-first bodies without forcing an empty paragraph.
+        \group_begin:
+        \dim_add:Nn \@totalleftmargin { \l__jrmxsim_body_offset_dim }
+        \dim_sub:Nn \linewidth { \l__jrmxsim_body_offset_dim }
+        % As in \@trivlist, group paragraph termination so TeX does not
+        % clear the shape after the first paragraph.
+        \@setpar{{\@@par}}
+        \parshape 1 ~ \@totalleftmargin \linewidth
+        \ignorespaces
+      }
+      { \begin{addmargin}[\l__jrmxsim_body_offset_dim]{0pt} }
+  }
+  {
+    \bool_if:NTF \l__jrmxsim_indent_first_bool
+      { \par \group_end: }
+      { \end{addmargin} }
+    \jrmxsimclosingrule:
+    \par\addvspace{\baselineskip}%
+  }

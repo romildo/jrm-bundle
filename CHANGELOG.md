@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Consolidated both XSIM packages into jrm-xsim 1.0. Install the main style
+  and four template modules. Replace jrm-xsim-open with jrm-xsim and
+  jrm-xsim-tcolorbox with jrm-xsim using `template=boxed`. Preload XSIM
+  with `use-files` for verbatim bodies. The manual includes the migration table.
+- Added independent template selection, per-body overrides, native
+  tcolorbox options and a mixed Haskell example.
+
 - Added jrm-xsim-tcolorbox 0.2 with boxed, theorem and paragraph templates,
   class-aware numbering and separate exercise and solution colours.
 

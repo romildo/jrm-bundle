@@ -1,9 +1,9 @@
 module = "jrm-bundle"
 sourcefiledir = "tex"
-sourcefiles = {"*.sty"}
-installfiles = {"*.sty"}
+sourcefiles = {"*.sty", "*.code.tex"}
+installfiles = {"*.sty", "*.code.tex"}
 docfiledir = "doc"
-typesetfiles = {"jrm-*.tex"}
+typesetfiles = {"jrm-bundle.tex", "jrm-xsim.tex", "jrm-ghci.tex", "jrm-mintedbox.tex"}
 docfiles = {"reference.inc"}
 typesetexe = "lualatex"
 checkengines = {"luatex"}

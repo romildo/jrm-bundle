@@ -2,7 +2,7 @@
 \usepackage[a4paper,margin=23mm,top=17mm,bottom=17mm,includefoot]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{jrm-xsim-open}
+\usepackage{jrm-xsim}
 \usepackage{jrm-mintedbox}
 \usepackage{jrm-ghci}
 \DeclareMintedBox{haskell}[bgcolor=blue!3]
@@ -18,12 +18,12 @@
 \newcommand{\examplefile}[1]{\vfill{\color{ink}\hrule}\smallskip
   \small Full example\quad\texttt{examples/#1.tex}\par}
 \begin{document}
-\chapterhead{jrm-xsim-open}{Exercises and solutions}
-Load each package independently. Copy the desired style file from
+\chapterhead{jrm-xsim}{Exercises and solutions}
+Load each package independently. For XSIM, copy all five jrm-xsim files from
 \texttt{tex/} beside your document or run latexmk from the repository root.
 For an exercise sheet, add these lines to the preamble.
 \begin{verbatim}
-\usepackage{jrm-xsim-open}
+\usepackage{jrm-xsim}
 \xsimsetup{solution/print=true}
 \end{verbatim}
 \topic{Align the heading and closing rule}
@@ -70,7 +70,7 @@ The default \verb|auto| uses chapters where available. Use \verb|none| to
 leave XSIM numbering unchanged. For a separate key, omit the inline print
 setting and place \verb|\printsolutions| at the end. Run latexmk to resolve
 the page references.
-\examplefile{jrm-xsim-open-themes}
+\examplefile{jrm-xsim}
 \newpage
 \chapterhead{jrm-mintedbox}{Typesetting source code}
 Use one declaration per language to create a block environment, a file
@@ -173,14 +173,13 @@ colour changes use \verb|bgcolor|, \verb|framecolor| and \verb|promptcolor|.
 The options \verb|linenos| and \verb|fontsize| work as in jrm-mintedbox.
 \examplefile{jrm-ghci-basic}
 \newpage
-\chapterhead{jrm-xsim-tcolorbox}{Framed exercises and answers}
-Choose this package for tinted headings and a breakable outer frame.
-The previous exercise style and this one both configure XSIM. Use a
-separate document for the following example.
+\chapterhead{jrm-xsim}{Framed exercises and answers}
+Use the same package for tinted headings and a breakable outer frame.
+Select a default for a chapter or choose a layout for one exercise.
 \topic{A worked problem}
 \begin{verbatim}
 \documentclass{article}
-\usepackage[theme=warm]{jrm-xsim-tcolorbox}
+\usepackage[template=boxed,theme=warm]{jrm-xsim}
 \begin{document}
 \begin{exercise}[subtitle={Squares}]
 Which positive integer has square 49?
@@ -195,19 +194,17 @@ A long boxed exercise can cross a page when it contains ordinary paragraphs.
 A nested tcolorbox stays together. If the inner box needs to split,
 switch the surrounding exercise to an unboxed theorem heading.
 \begin{verbatim}
-\xsimsetup{exercise/template=thmstyle}
-\begin{exercise}
+\begin{exercise}[appearance={template=theorem}]
 Read the following passage.
 \begin{tcolorbox}[breakable,title=Reading]
 Several paragraphs of text go here.
 \end{tcolorbox}
 \end{exercise}
-\xsimsetup{exercise/template=boxstyle}
 \end{verbatim}
 \topic{Choose a different answer layout}
-Use \verb|\xsimsetup{solution/template=parstyle}| for a compact run-in
+Use \verb|\jrmxsimsetup{solution-template=paragraph}| for a compact run-in
 answer. For a separate answer key, omit \verb|[print=true]| on the
 solutions and put \verb|\printsolutions| where the answers should appear.
-The package manual shows all three templates and lists their options.
-\examplefile{jrm-xsim-tcolorbox-templates}
+The package manual covers all four templates and lists their options.
+\examplefile{jrm-xsim-boxed}
 \end{document}

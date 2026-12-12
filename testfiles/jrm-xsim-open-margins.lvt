@@ -2,7 +2,7 @@
 \documentclass{article}
 \usepackage{tcolorbox}
 \tcbuselibrary{breakable}
-\usepackage[marker-width=3pt,marker-gap=7pt,content-indent=2pt]{jrm-xsim-open}
+\usepackage[marker-width=3pt,marker-gap=7pt,content-indent=2pt]{jrm-xsim}
 \newdimen\outerwidth
 \newcommand{\measurebody}[1]{%
   \xdef#1{\the\dimexpr\outerwidth-\linewidth\relax}}

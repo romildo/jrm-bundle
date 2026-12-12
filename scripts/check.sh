@@ -48,7 +48,7 @@ for source in examples/*.tex doc/*.tex; do
 done
 
 if command -v chktex >/dev/null; then
-  chktex -q tex/*.sty examples/*.tex doc/*.tex || echo "Review ChkTeX diagnostics above."
+  chktex -q tex/*.sty tex/*.code.tex examples/*.tex doc/*.tex || echo "Review ChkTeX diagnostics above."
 else
   echo "ChkTeX unavailable, skipping advisory lint."
 fi
