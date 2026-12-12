@@ -576,12 +576,12 @@
       \begin{tikzpicture}[trim~left=0pt,trim~right=\linewidth]
         \draw
           [ color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl ]
-          (0pt, 0pt)
+          (\dim_use:N \l__jrmxsim_title_anchor_dim, 0pt)
           --
           (\linewidth, 0pt);
         \draw
           [ overlay, color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl, shorten~<= -0.5\pgflinewidth ]
-          (0pt, 0pt)
+          (\dim_use:N \l__jrmxsim_title_anchor_dim, 0pt)
           --
           ++(0pt, 0.25*\l__jrmxsim_marker_height_tl);
       \end{tikzpicture}

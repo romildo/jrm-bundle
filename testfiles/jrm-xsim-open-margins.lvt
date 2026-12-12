@@ -16,7 +16,7 @@ Exercise box
 \end{tcolorbox}
 \end{exercise}
 \measurebody\afterexercise
-\begin{solution}[appearance={left-margin=24pt}]
+\begin{solution}[appearance={left-margin=24pt,marker-anchor=body}]
 \measurebody\solutionoffset
 \begin{tcolorbox}[breakable]
 Solution box
