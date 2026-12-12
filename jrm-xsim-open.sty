@@ -1,273 +1,656 @@
+
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{jrm-xsim-open}[2026/04/03 v0.2 Open xsim exercise/solution style]
+\ProvidesExplPackage
+  {jrm-xsim-open}
+  {2026/04/11}
+  {0.6}
+  {Open xsim exercise/solution style with configurable options}
 
 \RequirePackage{xcolor}
 \RequirePackage{needspace}
+\RequirePackage{tikz}
 \RequirePackage{xsim}
-\RequirePackage{xparse}
-\RequirePackage{l3keys2e}
+\@ifundefined{KOMAClassName} {\RequirePackage{scrextend}} {} % for addmargin
 
 \ExplSyntaxOn
 
-% --------------------------------------------------------------------------
-% User-facing setup state
-% --------------------------------------------------------------------------
-\dim_new:N \l__jrmxsim_marker_width_dim
-\dim_new:N \l__jrmxsim_marker_gap_dim
-\dim_new:N \l__jrmxsim_content_indent_dim
-\bool_new:N \l__jrmxsim_marker_anchor_text_bool
+% -----------------------------------------------------------------------------
+% Messages
+% -----------------------------------------------------------------------------
+
+\msg_new:nnn {jrm-xsim-open} {unknown-within-counter}
+  {
+    The~counter~'#1'~is~not~defined.~
+    The~package~option~`within'~will~be~ignored.
+  }
+
+% -----------------------------------------------------------------------------
+% Style state
+% -----------------------------------------------------------------------------
+
+\tl_new:N \g__jrmxsim_within_mode_tl
+
+\tl_new:N \l__jrmxsim_default_title_font_tl
+\tl_new:N \l__jrmxsim_default_left_margin_tl
+\tl_new:N \l__jrmxsim_default_marker_width_tl
+\tl_new:N \l__jrmxsim_default_marker_gap_tl
+\tl_new:N \l__jrmxsim_default_content_indent_tl
+\tl_new:N \l__jrmxsim_default_marker_height_tl
+\tl_new:N \l__jrmxsim_default_title_rule_thickness_tl
+\tl_new:N \l__jrmxsim_default_title_rule_gap_tl
+\tl_new:N \l__jrmxsim_default_title_after_skip_tl
+\tl_new:N \l__jrmxsim_default_rule_thickness_tl
+\tl_new:N \l__jrmxsim_default_needspace_tl
+
+\tl_new:N \l__jrmxsim_default_exercise_accent_tl
+\tl_new:N \l__jrmxsim_default_solution_accent_tl
+\tl_new:N \l__jrmxsim_default_exercise_frame_tl
+\tl_new:N \l__jrmxsim_default_solution_frame_tl
+\tl_new:N \l__jrmxsim_default_exercise_background_tl
+\tl_new:N \l__jrmxsim_default_solution_background_tl
+\tl_new:N \l__jrmxsim_default_exercise_rule_tl
+\tl_new:N \l__jrmxsim_default_solution_rule_tl
+
+\tl_new:N \l__jrmxsim_title_font_tl
+\tl_new:N \l__jrmxsim_left_margin_tl
+\tl_new:N \l__jrmxsim_marker_width_tl
+\tl_new:N \l__jrmxsim_marker_gap_tl
+\tl_new:N \l__jrmxsim_content_indent_tl
+\tl_new:N \l__jrmxsim_marker_height_tl
+\tl_new:N \l__jrmxsim_title_rule_thickness_tl
+\tl_new:N \l__jrmxsim_title_rule_gap_tl
+\tl_new:N \l__jrmxsim_title_after_skip_tl
+\tl_new:N \l__jrmxsim_rule_thickness_tl
+\tl_new:N \l__jrmxsim_needspace_tl
 
 \tl_new:N \l__jrmxsim_exercise_accent_tl
 \tl_new:N \l__jrmxsim_solution_accent_tl
 \tl_new:N \l__jrmxsim_exercise_frame_tl
 \tl_new:N \l__jrmxsim_solution_frame_tl
-\tl_new:N \l__jrmxsim_exercise_back_tl
-\tl_new:N \l__jrmxsim_solution_back_tl
+\tl_new:N \l__jrmxsim_exercise_background_tl
+\tl_new:N \l__jrmxsim_solution_background_tl
 \tl_new:N \l__jrmxsim_exercise_rule_tl
 \tl_new:N \l__jrmxsim_solution_rule_tl
 
-\cs_new_protected:Npn \__jrmxsim_theme_default:
+\bool_new:N \l__jrmxsim_default_marker_anchor_text_bool
+\bool_new:N \l__jrmxsim_marker_anchor_text_bool
+\bool_new:N \l__jrmxsim_global_assignment_bool
+
+\dim_new:N \l__jrmxsim_body_offset_dim
+\dim_new:N \l__jrmxsim_title_anchor_dim
+\dim_new:N \l__jrmxsim_title_text_width_dim
+
+% -----------------------------------------------------------------------------
+% Assignment helpers
+% -----------------------------------------------------------------------------
+
+\cs_new_protected:Npn \__jrmxsim_tl_assign:Nn #1#2
   {
-    \tl_set:Nn \l__jrmxsim_exercise_accent_tl { black!65 }
-    \tl_set:Nn \l__jrmxsim_solution_accent_tl { blue!70!black }
-    \tl_set:Nn \l__jrmxsim_exercise_frame_tl  { black!35 }
-    \tl_set:Nn \l__jrmxsim_solution_frame_tl  { blue!45!black }
-    \tl_set:Nn \l__jrmxsim_exercise_back_tl   { black!8 }
-    \tl_set:Nn \l__jrmxsim_solution_back_tl   { blue!12 }
-    \tl_set:Nn \l__jrmxsim_exercise_rule_tl   { black!25 }
-    \tl_set:Nn \l__jrmxsim_solution_rule_tl   { blue!35!black }
+    \bool_if:NTF \l__jrmxsim_global_assignment_bool
+      { \tl_gset:Nn #1 {#2} }
+      { \tl_set:Nn #1 {#2} }
   }
 
-\cs_new_protected:Npn \__jrmxsim_theme_gray:
+\cs_new_protected:Npn \__jrmxsim_bool_assign_true:N #1
   {
-    \tl_set:Nn \l__jrmxsim_exercise_accent_tl { black!70 }
-    \tl_set:Nn \l__jrmxsim_solution_accent_tl { black!70 }
-    \tl_set:Nn \l__jrmxsim_exercise_frame_tl  { black!35 }
-    \tl_set:Nn \l__jrmxsim_solution_frame_tl  { black!35 }
-    \tl_set:Nn \l__jrmxsim_exercise_back_tl   { black!8 }
-    \tl_set:Nn \l__jrmxsim_solution_back_tl   { black!8 }
-    \tl_set:Nn \l__jrmxsim_exercise_rule_tl   { black!25 }
-    \tl_set:Nn \l__jrmxsim_solution_rule_tl   { black!25 }
+    \bool_if:NTF \l__jrmxsim_global_assignment_bool
+      { \bool_gset_true:N #1 }
+      { \bool_set_true:N #1 }
   }
 
-\cs_new_protected:Npn \__jrmxsim_theme_blue:
+\cs_new_protected:Npn \__jrmxsim_bool_assign_false:N #1
   {
-    \tl_set:Nn \l__jrmxsim_exercise_accent_tl { blue!70!black }
-    \tl_set:Nn \l__jrmxsim_solution_accent_tl { blue!70!black }
-    \tl_set:Nn \l__jrmxsim_exercise_frame_tl  { blue!45!black }
-    \tl_set:Nn \l__jrmxsim_solution_frame_tl  { blue!45!black }
-    \tl_set:Nn \l__jrmxsim_exercise_back_tl   { blue!10 }
-    \tl_set:Nn \l__jrmxsim_solution_back_tl   { blue!12 }
-    \tl_set:Nn \l__jrmxsim_exercise_rule_tl   { blue!35!black }
-    \tl_set:Nn \l__jrmxsim_solution_rule_tl   { blue!35!black }
+    \bool_if:NTF \l__jrmxsim_global_assignment_bool
+      { \bool_gset_false:N #1 }
+      { \bool_set_false:N #1 }
   }
 
-\cs_new_protected:Npn \__jrmxsim_theme_warm:
-  {
-    \tl_set:Nn \l__jrmxsim_exercise_accent_tl { brown!75!black }
-    \tl_set:Nn \l__jrmxsim_solution_accent_tl { orange!65!black }
-    \tl_set:Nn \l__jrmxsim_exercise_frame_tl  { brown!40 }
-    \tl_set:Nn \l__jrmxsim_solution_frame_tl  { orange!45!black }
-    \tl_set:Nn \l__jrmxsim_exercise_back_tl   { brown!9 }
-    \tl_set:Nn \l__jrmxsim_solution_back_tl   { orange!12 }
-    \tl_set:Nn \l__jrmxsim_exercise_rule_tl   { brown!28 }
-    \tl_set:Nn \l__jrmxsim_solution_rule_tl   { orange!35!black }
-  }
+% -----------------------------------------------------------------------------
+% Themes
+% -----------------------------------------------------------------------------
 
-\cs_new_protected:Npn \__jrmxsim_set_within:n #1
+\cs_new_protected:Npn \__jrmxsim_set_default_theme:n #1
   {
-    \str_if_eq:nnTF {#1} {auto}
+    \str_case:nnF {#1}
       {
-        \cs_if_exist:NT \c@chapter
-          { \xsimsetup{exercise/within=chapter} }
+        {default}
+          {
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_accent_tl     { black!65 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_accent_tl     { blue!70!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_frame_tl      { black!35 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_frame_tl      { blue!45!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_background_tl { black!8 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_background_tl { blue!12 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_rule_tl       { black!25 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_rule_tl       { blue!35!black }
+          }
+        {gray}
+          {
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_accent_tl     { black!70 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_accent_tl     { black!70 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_frame_tl      { black!45 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_frame_tl      { black!45 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_background_tl { black!10 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_background_tl { black!10 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_rule_tl       { black!30 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_rule_tl       { black!30 }
+          }
+        {blue}
+          {
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_accent_tl     { blue!80!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_accent_tl     { cyan!60!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_frame_tl      { blue!55!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_frame_tl      { cyan!50!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_background_tl { blue!10 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_background_tl { cyan!10 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_rule_tl       { blue!45!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_rule_tl       { cyan!45!black }
+          }
+        {warm}
+          {
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_accent_tl     { brown!75!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_accent_tl     { orange!65!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_frame_tl      { brown!40 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_frame_tl      { orange!45!black }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_background_tl { brown!9 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_background_tl { orange!12 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_rule_tl       { brown!28 }
+            \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_rule_tl       { orange!35!black }
+          }
       }
-      { \xsimsetup{exercise/within=#1} }
+      { \__jrmxsim_set_default_theme:n {default} }
   }
 
-\keys_define:nn { jrmxsim }
+\cs_new_protected:Npn \__jrmxsim_apply_environment_theme:n #1
   {
-    theme .choice:,
-    theme / default .code:n = { \__jrmxsim_theme_default: },
-    theme / gray    .code:n = { \__jrmxsim_theme_gray: },
-    theme / blue    .code:n = { \__jrmxsim_theme_blue: },
-    theme / warm    .code:n = { \__jrmxsim_theme_warm: },
+    \str_case:nnF {#1}
+      {
+        {default}
+          {
+            \tl_set:Nn \l__jrmxsim_exercise_accent_tl     { black!65 }
+            \tl_set:Nn \l__jrmxsim_solution_accent_tl     { blue!70!black }
+            \tl_set:Nn \l__jrmxsim_exercise_frame_tl      { black!35 }
+            \tl_set:Nn \l__jrmxsim_solution_frame_tl      { blue!45!black }
+            \tl_set:Nn \l__jrmxsim_exercise_background_tl { black!8 }
+            \tl_set:Nn \l__jrmxsim_solution_background_tl { blue!12 }
+            \tl_set:Nn \l__jrmxsim_exercise_rule_tl       { black!25 }
+            \tl_set:Nn \l__jrmxsim_solution_rule_tl       { blue!35!black }
+          }
+        {gray}
+          {
+            \tl_set:Nn \l__jrmxsim_exercise_accent_tl     { black!70 }
+            \tl_set:Nn \l__jrmxsim_solution_accent_tl     { black!70 }
+            \tl_set:Nn \l__jrmxsim_exercise_frame_tl      { black!45 }
+            \tl_set:Nn \l__jrmxsim_solution_frame_tl      { black!45 }
+            \tl_set:Nn \l__jrmxsim_exercise_background_tl { black!10 }
+            \tl_set:Nn \l__jrmxsim_solution_background_tl { black!10 }
+            \tl_set:Nn \l__jrmxsim_exercise_rule_tl       { black!30 }
+            \tl_set:Nn \l__jrmxsim_solution_rule_tl       { black!30 }
+          }
+        {blue}
+          {
+            \tl_set:Nn \l__jrmxsim_exercise_accent_tl     { blue!80!black }
+            \tl_set:Nn \l__jrmxsim_solution_accent_tl     { cyan!60!black }
+            \tl_set:Nn \l__jrmxsim_exercise_frame_tl      { blue!55!black }
+            \tl_set:Nn \l__jrmxsim_solution_frame_tl      { cyan!50!black }
+            \tl_set:Nn \l__jrmxsim_exercise_background_tl { blue!10 }
+            \tl_set:Nn \l__jrmxsim_solution_background_tl { cyan!10 }
+            \tl_set:Nn \l__jrmxsim_exercise_rule_tl       { blue!45!black }
+            \tl_set:Nn \l__jrmxsim_solution_rule_tl       { cyan!45!black }
+          }
+        {warm}
+          {
+            \tl_set:Nn \l__jrmxsim_exercise_accent_tl     { brown!75!black }
+            \tl_set:Nn \l__jrmxsim_solution_accent_tl     { orange!65!black }
+            \tl_set:Nn \l__jrmxsim_exercise_frame_tl      { brown!40 }
+            \tl_set:Nn \l__jrmxsim_solution_frame_tl      { orange!45!black }
+            \tl_set:Nn \l__jrmxsim_exercise_background_tl { brown!9 }
+            \tl_set:Nn \l__jrmxsim_solution_background_tl { orange!12 }
+            \tl_set:Nn \l__jrmxsim_exercise_rule_tl       { brown!28 }
+            \tl_set:Nn \l__jrmxsim_solution_rule_tl       { orange!35!black }
+          }
+      }
+      { \__jrmxsim_apply_environment_theme:n {default} }
+  }
+
+\cs_new_protected:Npn \__jrmxsim_copy_defaults_to_active:
+  {
+    \tl_set:No \l__jrmxsim_title_font_tl            \l__jrmxsim_default_title_font_tl
+    \tl_set:No \l__jrmxsim_left_margin_tl           \l__jrmxsim_default_left_margin_tl
+    \tl_set:No \l__jrmxsim_marker_width_tl          \l__jrmxsim_default_marker_width_tl
+    \tl_set:No \l__jrmxsim_marker_gap_tl            \l__jrmxsim_default_marker_gap_tl
+    \tl_set:No \l__jrmxsim_content_indent_tl        \l__jrmxsim_default_content_indent_tl
+    \tl_set:No \l__jrmxsim_marker_height_tl         \l__jrmxsim_default_marker_height_tl
+    \tl_set:No \l__jrmxsim_title_rule_thickness_tl  \l__jrmxsim_default_title_rule_thickness_tl
+    \tl_set:No \l__jrmxsim_title_rule_gap_tl        \l__jrmxsim_default_title_rule_gap_tl
+    \tl_set:No \l__jrmxsim_title_after_skip_tl      \l__jrmxsim_default_title_after_skip_tl
+    \tl_set:No \l__jrmxsim_rule_thickness_tl        \l__jrmxsim_default_rule_thickness_tl
+    \tl_set:No \l__jrmxsim_needspace_tl             \l__jrmxsim_default_needspace_tl
+
+    \tl_set:No \l__jrmxsim_exercise_accent_tl       \l__jrmxsim_default_exercise_accent_tl
+    \tl_set:No \l__jrmxsim_solution_accent_tl       \l__jrmxsim_default_solution_accent_tl
+    \tl_set:No \l__jrmxsim_exercise_frame_tl        \l__jrmxsim_default_exercise_frame_tl
+    \tl_set:No \l__jrmxsim_solution_frame_tl        \l__jrmxsim_default_solution_frame_tl
+    \tl_set:No \l__jrmxsim_exercise_background_tl   \l__jrmxsim_default_exercise_background_tl
+    \tl_set:No \l__jrmxsim_solution_background_tl   \l__jrmxsim_default_solution_background_tl
+    \tl_set:No \l__jrmxsim_exercise_rule_tl         \l__jrmxsim_default_exercise_rule_tl
+    \tl_set:No \l__jrmxsim_solution_rule_tl         \l__jrmxsim_default_solution_rule_tl
+
+    \bool_set_eq:NN \l__jrmxsim_marker_anchor_text_bool
+                    \l__jrmxsim_default_marker_anchor_text_bool
+  }
+
+% -----------------------------------------------------------------------------
+% Default style keys (package- and command-level)
+% -----------------------------------------------------------------------------
+
+\keys_define:nn {jrmxsim/defaults}
+  {
+    theme .code:n =
+      { \__jrmxsim_set_default_theme:n {#1} },
+
+    title-font .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_title_font_tl {#1} },
+
+    left-margin .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_left_margin_tl {#1} },
+
+    marker-width .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_marker_width_tl {#1} },
+
+    marker-gap .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_marker_gap_tl {#1} },
+
+    content-indent .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_content_indent_tl {#1} },
+
+    marker-height .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_marker_height_tl {#1} },
 
     marker-anchor .choice:,
-    marker-anchor / text .code:n = { \bool_set_true:N  \l__jrmxsim_marker_anchor_text_bool },
-    marker-anchor / body .code:n = { \bool_set_false:N \l__jrmxsim_marker_anchor_text_bool },
+    marker-anchor / text .code:n =
+      { \__jrmxsim_bool_assign_true:N \l__jrmxsim_default_marker_anchor_text_bool },
+    marker-anchor / body .code:n =
+      { \__jrmxsim_bool_assign_false:N \l__jrmxsim_default_marker_anchor_text_bool },
 
-    marker-width   .dim_set:N = \l__jrmxsim_marker_width_dim,
-    marker-gap     .dim_set:N = \l__jrmxsim_marker_gap_dim,
-    content-indent .dim_set:N = \l__jrmxsim_content_indent_dim,
+    title-rule-thickness .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_title_rule_thickness_tl {#1} },
 
-    within .code:n = { \__jrmxsim_set_within:n {#1} },
+    title-rule-gap .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_title_rule_gap_tl {#1} },
+
+    title-after-skip .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_title_after_skip_tl {#1} },
+
+    rule-thickness .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_rule_thickness_tl {#1} },
+
+    needspace .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_needspace_tl {#1} },
+
+    exercise-accent-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_accent_tl {#1} },
+
+    solution-accent-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_accent_tl {#1} },
+
+    exercise-frame-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_frame_tl {#1} },
+
+    solution-frame-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_frame_tl {#1} },
+
+    exercise-background-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_background_tl {#1} },
+
+    solution-background-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_background_tl {#1} },
+
+    exercise-rule-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_exercise_rule_tl {#1} },
+
+    solution-rule-color .code:n =
+      { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_solution_rule_tl {#1} }
   }
 
-% Defaults
-\dim_set:Nn \l__jrmxsim_marker_width_dim   { 2.5pt }
-\dim_set:Nn \l__jrmxsim_marker_gap_dim     { 0.8em }
-\dim_set:Nn \l__jrmxsim_content_indent_dim { 0pt }
-\bool_set_true:N \l__jrmxsim_marker_anchor_text_bool
-\__jrmxsim_theme_default:
+% -----------------------------------------------------------------------------
+% Environment-level style keys
+% -----------------------------------------------------------------------------
 
+\keys_define:nn {jrmxsim/environment}
+  {
+    theme .code:n =
+      { \__jrmxsim_apply_environment_theme:n {#1} },
+
+    title-font .tl_set:N = \l__jrmxsim_title_font_tl,
+    left-margin .tl_set:N = \l__jrmxsim_left_margin_tl,
+    marker-width .tl_set:N = \l__jrmxsim_marker_width_tl,
+    marker-gap .tl_set:N = \l__jrmxsim_marker_gap_tl,
+    content-indent .tl_set:N = \l__jrmxsim_content_indent_tl,
+    marker-height .tl_set:N = \l__jrmxsim_marker_height_tl,
+
+    marker-anchor .choice:,
+    marker-anchor / text .code:n =
+      { \bool_set_true:N \l__jrmxsim_marker_anchor_text_bool },
+    marker-anchor / body .code:n =
+      { \bool_set_false:N \l__jrmxsim_marker_anchor_text_bool },
+
+    title-rule-thickness .tl_set:N = \l__jrmxsim_title_rule_thickness_tl,
+    title-rule-gap .tl_set:N = \l__jrmxsim_title_rule_gap_tl,
+    title-after-skip .tl_set:N = \l__jrmxsim_title_after_skip_tl,
+    rule-thickness .tl_set:N = \l__jrmxsim_rule_thickness_tl,
+    needspace .tl_set:N = \l__jrmxsim_needspace_tl,
+
+    exercise-accent-color     .tl_set:N = \l__jrmxsim_exercise_accent_tl,
+    solution-accent-color     .tl_set:N = \l__jrmxsim_solution_accent_tl,
+    exercise-frame-color      .tl_set:N = \l__jrmxsim_exercise_frame_tl,
+    solution-frame-color      .tl_set:N = \l__jrmxsim_solution_frame_tl,
+    exercise-background-color .tl_set:N = \l__jrmxsim_exercise_background_tl,
+    solution-background-color .tl_set:N = \l__jrmxsim_solution_background_tl,
+    exercise-rule-color       .tl_set:N = \l__jrmxsim_exercise_rule_tl,
+    solution-rule-color       .tl_set:N = \l__jrmxsim_solution_rule_tl
+  }
+
+% -----------------------------------------------------------------------------
+% Public configuration interface
+% -----------------------------------------------------------------------------
+
+\NewDocumentCommand \jrmxsimsetup { s m }
+  {
+    \IfBooleanTF {#1}
+      { \bool_set_true:N \l__jrmxsim_global_assignment_bool }
+      { \bool_set_false:N \l__jrmxsim_global_assignment_bool }
+    \keys_set:nn {jrmxsim/defaults} {#2}
+    \bool_set_false:N \l__jrmxsim_global_assignment_bool
+  }
+
+\NewDocumentCommand \jrmxsimsetnumbering { m }
+  { \tl_gset:Nn \g__jrmxsim_within_mode_tl {#1} }
+
+% -----------------------------------------------------------------------------
 % Package options
-\ProcessKeyOptions [ jrmxsim ]
+% -----------------------------------------------------------------------------
 
-% Public setup command
-% Assignments follow normal TeX scoping, so they can be made local by using a
-% group or environment and global by issuing the command at document scope.
-\NewDocumentCommand \jrmxsimsetup { m }
+\keys_define:nn {jrmxsim/package}
   {
-    \keys_set:nn { jrmxsim } {#1}
+    within .code:n = { \tl_gset:Nn \g__jrmxsim_within_mode_tl {#1} },
+
+    theme .code:n = { \jrmxsimsetup*{theme={#1}} },
+    title-font .code:n = { \jrmxsimsetup*{title-font={#1}} },
+    left-margin .code:n = { \jrmxsimsetup*{left-margin={#1}} },
+    marker-width .code:n = { \jrmxsimsetup*{marker-width={#1}} },
+    marker-gap .code:n = { \jrmxsimsetup*{marker-gap={#1}} },
+    content-indent .code:n = { \jrmxsimsetup*{content-indent={#1}} },
+    marker-height .code:n = { \jrmxsimsetup*{marker-height={#1}} },
+    marker-anchor .code:n = { \jrmxsimsetup*{marker-anchor={#1}} },
+    title-rule-thickness .code:n = { \jrmxsimsetup*{title-rule-thickness={#1}} },
+    title-rule-gap .code:n = { \jrmxsimsetup*{title-rule-gap={#1}} },
+    title-after-skip .code:n = { \jrmxsimsetup*{title-after-skip={#1}} },
+    rule-thickness .code:n = { \jrmxsimsetup*{rule-thickness={#1}} },
+    needspace .code:n = { \jrmxsimsetup*{needspace={#1}} },
+
+    exercise-accent-color .code:n =
+      { \jrmxsimsetup*{exercise-accent-color={#1}} },
+    solution-accent-color .code:n =
+      { \jrmxsimsetup*{solution-accent-color={#1}} },
+    exercise-frame-color .code:n =
+      { \jrmxsimsetup*{exercise-frame-color={#1}} },
+    solution-frame-color .code:n =
+      { \jrmxsimsetup*{solution-frame-color={#1}} },
+    exercise-background-color .code:n =
+      { \jrmxsimsetup*{exercise-background-color={#1}} },
+    solution-background-color .code:n =
+      { \jrmxsimsetup*{solution-background-color={#1}} },
+    exercise-rule-color .code:n =
+      { \jrmxsimsetup*{exercise-rule-color={#1}} },
+    solution-rule-color .code:n =
+      { \jrmxsimsetup*{solution-rule-color={#1}} }
   }
 
-% --------------------------------------------------------------------------
-% Internal helpers
-% --------------------------------------------------------------------------
-\cs_new:Npn \__jrmxsim_body_offset:
+% -----------------------------------------------------------------------------
+% Defaults
+% -----------------------------------------------------------------------------
+
+\tl_gset:Nn \g__jrmxsim_within_mode_tl { auto }
+\jrmxsimsetup*{
+  theme                = default,
+  title-font           = \normalfont\bfseries,
+  left-margin          = auto,
+  marker-width         = 2.5pt,
+  marker-gap           = 0.8em,
+  content-indent       = 0pt,
+  marker-height        = 1.2\baselineskip,
+  marker-anchor        = text,
+  title-rule-thickness = 0.6pt,
+  title-rule-gap       = 0.45ex,
+  title-after-skip     = 0.5\baselineskip,
+  rule-thickness       = 0.45pt,
+  needspace            = 4\baselineskip
+}
+
+\ProcessKeysPackageOptions { jrmxsim/package }
+
+% -----------------------------------------------------------------------------
+% Automatic numbering policy
+% -----------------------------------------------------------------------------
+
+\cs_new_protected:Npn \__jrmxsim_apply_numbering_policy:
   {
-    \dim_eval:n
+    \tl_if_eq:VnTF \g__jrmxsim_within_mode_tl { auto }
       {
-        \l__jrmxsim_marker_width_dim
-        + \l__jrmxsim_marker_gap_dim
-        + \l__jrmxsim_content_indent_dim
+        \cs_if_exist:cT { c@chapter }
+          { \xsimsetup{ exercise/within = chapter } }
+      }
+      {
+        \tl_if_eq:VnF \g__jrmxsim_within_mode_tl { none }
+          {
+            \cs_if_exist:cTF { c@\g__jrmxsim_within_mode_tl }
+              { \xsimsetup{ exercise/within = \g__jrmxsim_within_mode_tl } }
+              {
+                \msg_warning:nnx { jrm-xsim-open } { unknown-within-counter }
+                  { \tl_use:N \g__jrmxsim_within_mode_tl }
+              }
+          }
       }
   }
 
-\cs_new:Npn \jrmxsim@titletext
+\AtBeginDocument { \__jrmxsim_apply_numbering_policy: }
+
+% -----------------------------------------------------------------------------
+% xsim properties and local solution option
+% -----------------------------------------------------------------------------
+
+\DeclareExerciseProperty { appearance }
+\DeclareExerciseProperty { jrmxsim-solution-appearance }
+
+\keys_define:nn { xsim/solution }
+  {
+    appearance .code:n =
+      { \SetExerciseProperty{ jrmxsim-solution-appearance }{#1} }
+  }
+
+% -----------------------------------------------------------------------------
+% Internal helpers
+% -----------------------------------------------------------------------------
+
+\cs_new_protected:Npn \__jrmxsim_compute_geometry:
+  {
+    \tl_if_eq:VnTF \l__jrmxsim_left_margin_tl { auto }
+      {
+        \dim_set:Nn \l__jrmxsim_body_offset_dim
+          {
+            \l__jrmxsim_marker_width_tl
+            + \l__jrmxsim_marker_gap_tl
+            + \l__jrmxsim_content_indent_tl
+          }
+      }
+      {
+        \dim_set:Nn \l__jrmxsim_body_offset_dim
+          { \l__jrmxsim_left_margin_tl }
+      }
+
+    \bool_if:NTF \l__jrmxsim_marker_anchor_text_bool
+      { \dim_zero:N \l__jrmxsim_title_anchor_dim }
+      { \dim_set_eq:NN \l__jrmxsim_title_anchor_dim \l__jrmxsim_body_offset_dim }
+
+    \dim_set:Nn \l__jrmxsim_title_text_width_dim
+      { \linewidth - \l__jrmxsim_title_anchor_dim }
+  }
+
+\cs_new_protected:Npn \__jrmxsim_resolve_current_style:
+  {
+    \__jrmxsim_copy_defaults_to_active:
+    \IfInsideSolutionTF
+      {
+        \GetExercisePropertyTF { jrmxsim-solution-appearance }
+          { \keys_set:nn { jrmxsim/environment } {##1} }
+          { }
+      }
+      {
+        \GetExercisePropertyTF { appearance }
+          { \keys_set:nn { jrmxsim/environment } {##1} }
+          { }
+      }
+    \__jrmxsim_compute_geometry:
+  }
+
+\cs_new:Npn \jrmxsimtitletext
   {
     \XSIMmixedcase{\GetExerciseName}~
     \IfInsideSolutionTF
       {
         \XSIMtranslate{to}~\GetExerciseParameter{exercise-name}~
         \GetExerciseProperty{counter}~
-        \XSIMtranslate{on page}~\pageref{ex:\ExerciseID}
+        \XSIMtranslate{on-page}~\pageref{ex:\ExerciseID}
       }
-      {
-        \GetExerciseProperty{counter}
-      }
+      { \GetExerciseProperty{counter} }
     \GetExercisePropertyT{subtitle}{:\nobreakspace\PropertyValue}
   }
 
-\cs_new_protected:Npn \jrmxsim@titleband #1
+\cs_new_protected:Npn \jrmxsimtitleornament:n #1
   {
     \par\noindent
     \group_begin:
-      \setlength{\fboxsep}{8pt}
       \IfInsideSolutionTF
-        {
-          \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_solution_frame_tl
-          \tl_set_eq:NN \l_tmpb_tl \l__jrmxsim_solution_back_tl
-        }
-        {
-          \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_exercise_frame_tl
-          \tl_set_eq:NN \l_tmpb_tl \l__jrmxsim_exercise_back_tl
-        }
-      \fcolorbox{\tl_use:N \l_tmpa_tl}{\tl_use:N \l_tmpb_tl}
-        {
-          \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-            {
-              \raggedright
-              \normalfont\bfseries
-              #1
-            }
-        }
+        { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_solution_frame_tl }
+        { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_exercise_frame_tl }
+      \begin{tikzpicture}
+        \node
+          [
+            anchor = north~west,
+            inner~sep = 0pt,
+            outer~sep = 0pt,
+            align = left,
+            text~width = \dim_use:N \l__jrmxsim_title_text_width_dim
+          ]
+          (jrmxsimtitle)
+          at (\dim_use:N \l__jrmxsim_title_anchor_dim,0pt)
+          { \l__jrmxsim_title_font_tl #1 };
+        \draw
+          [ color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl ]
+          ([yshift = -\l__jrmxsim_title_rule_gap_tl] jrmxsimtitle.south~west)
+          --
+          ([yshift = -\l__jrmxsim_title_rule_gap_tl] jrmxsimtitle.south~east);
+        \draw
+          [ overlay, color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl, shorten~<= -0.5\pgflinewidth ]
+          ([yshift = -\l__jrmxsim_title_rule_gap_tl] jrmxsimtitle.south~west)
+          --
+          ++(0pt,-\l__jrmxsim_marker_height_tl);
+      \end{tikzpicture}
     \group_end:
   }
 
-\cs_new_protected:Npn \jrmxsim@leadrule
+\cs_new_protected:Npn \jrmxsimclosingrule:
   {
+    \noindent
     \group_begin:
       \IfInsideSolutionTF
-        { \color{\tl_use:N \l__jrmxsim_solution_accent_tl} }
-        { \color{\tl_use:N \l__jrmxsim_exercise_accent_tl} }
-      \rule{\l__jrmxsim_marker_width_dim}{1.5\baselineskip}
+        { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_solution_frame_tl }
+        { \tl_set_eq:NN \l_tmpa_tl \l__jrmxsim_exercise_frame_tl }
+      \begin{tikzpicture}
+        \draw
+          [ color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl ]
+          (0pt, 0pt)
+          --
+          (\linewidth, 0pt);
+        \draw
+          [ overlay, color = \tl_use:N \l_tmpa_tl, line~width = \l__jrmxsim_title_rule_thickness_tl, shorten~<= -0.5\pgflinewidth ]
+          (0pt, 0pt)
+          --
+          ++(0pt, 0.25*\l__jrmxsim_marker_height_tl);
+      \end{tikzpicture}
     \group_end:
   }
 
-\cs_new_protected:Npn \jrmxsim@leadmark
+% -----------------------------------------------------------------------------
+% xsim template
+% -----------------------------------------------------------------------------
+
+\DeclareExerciseEnvironmentTemplate { jrmopen }
   {
-    \bool_if:NTF \l__jrmxsim_marker_anchor_text_bool
+    \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}}%
+    \__jrmxsim_resolve_current_style:
+    \par\addvspace{\baselineskip}%
+    \Needspace*{\l__jrmxsim_needspace_tl}%
+    \jrmxsimtitleornament:n { \jrmxsimtitletext }%
+    \par\nobreak\vspace{\l__jrmxsim_title_after_skip_tl}%
+    \par
+    \group_begin:
+      \leftskip=\l__jrmxsim_body_offset_dim
+      \rightskip=0pt % Reset inherited right-side paragraph glue (e.g. ragged settings).
+      \parshape=0 % Reset inherited paragraph shaping; keep the body as a plain rectangular block.
+      \ignorespaces
+  }
+  {
+      \par
+    \group_end:
+    %\nobreak\smallskip
+    \jrmxsimclosingrule:
+    \par\addvspace{\baselineskip}%
+  }
+
+% -----------------------------------------------------------------------------
+% xsim setup
+% -----------------------------------------------------------------------------
+
+\xsimsetup
+  {
+    exercise/template = jrmopen,
+    solution/template = jrmopen,
+    exercise/end-hook =
       {
-        \makebox[\__jrmxsim_body_offset:][l]
-          {
-            \jrmxsim@leadrule
-            \hspace{\l__jrmxsim_marker_gap_dim}
-          }
-      }
-      {
-        \makebox[0pt][r]
-          {
-            \jrmxsim@leadrule
-            \hspace{\l__jrmxsim_marker_gap_dim}
-          }
+        \ifcsname r@sol:\ExerciseID\endcsname
+          \par\smallskip\small\itshape\raggedleft
+          (\XSIMtranslate{solution-on-page}~\pageref{sol:\ExerciseID})%
+        \fi
       }
   }
 
-% --------------------------------------------------------------------------
-% xsim environment template
-% --------------------------------------------------------------------------
-\DeclareExerciseEnvironmentTemplate{jrmopen}
-  {
-    \IfInsideSolutionTF{\label{sol:\ExerciseID}}{\label{ex:\ExerciseID}}
-    \par\addvspace{\baselineskip}
-    \Needspace*{4\baselineskip}
-    \jrmxsim@titleband{\jrmxsim@titletext}
-    \par\nobreak\smallskip
-    \begin{list}{}{
-      \setlength{\labelwidth}{0pt}
-      \setlength{\labelsep}{0pt}
-      \setlength{\leftmargin}{\__jrmxsim_body_offset:}
-      \setlength{\rightmargin}{0pt}
-      \setlength{\itemindent}{0pt}
-      \setlength{\listparindent}{\parindent}
-      \setlength{\topsep}{0pt}
-      \setlength{\partopsep}{0pt}
-      \setlength{\parsep}{\parskip}
-      \setlength{\itemsep}{0pt}
-    }
-    \item[\jrmxsim@leadmark]\relax
-  }
-  {
-    \end{list}
-    \nobreak\smallskip
-    \noindent
-    {
-      \IfInsideSolutionTF
-        { \color{\tl_use:N \l__jrmxsim_solution_rule_tl} }
-        { \color{\tl_use:N \l__jrmxsim_exercise_rule_tl} }
-      \rule{\linewidth}{0.45pt}
-    }
-    \par\addvspace{\baselineskip}
-  }
+% -----------------------------------------------------------------------------
+% Translations
+% -----------------------------------------------------------------------------
 
-% --------------------------------------------------------------------------
-% Default xsim setup for this visual style.
-% --------------------------------------------------------------------------
-\xsimsetup{
-  exercise/template = jrmopen,
-  solution/template = jrmopen,
-  exercise/end-hook = {
-    \ifcsname r@sol:\ExerciseID\endcsname
-      \par\small\itshape\raggedleft
-      (\XSIMtranslate{Solution on page}~\pageref{sol:\ExerciseID})
-    \fi
-  }
-}
+\DeclareExerciseTranslation{Fallback}{to}{to}
+\DeclareExerciseTranslation{English}{to}{to}
+\DeclareExerciseTranslation{Portuguese}{to}{do}
 
-% --------------------------------------------------------------------------
-% Portuguese translations
-% --------------------------------------------------------------------------
+\DeclareExerciseTranslation{Fallback}{on-page}{on~page}
+\DeclareExerciseTranslation{English}{on-page}{on~page}
+\DeclareExerciseTranslation{Portuguese}{on-page}{na página}
+
+\DeclareExerciseTranslation{Fallback}{solution-on-page}{Solution~on~page}
+\DeclareExerciseTranslation{English}{solution-on-page}{Solution~on~page}
+\DeclareExerciseTranslation{Portuguese}{solution-on-page}{Solução na página}
+
 \DeclareExerciseTranslation{Portuguese}{exercise}{exercício}
 \DeclareExerciseTranslation{Portuguese}{exercises}{exercícios}
 \DeclareExerciseTranslation{Portuguese}{solution}{solução}
 \DeclareExerciseTranslation{Portuguese}{solutions}{soluções}
 \DeclareExerciseTranslation{Portuguese}{default-heading}
-  {\XSIMmixedcase{\GetExerciseParameter{solutions-name}} dos
-   \XSIMmixedcase{\GetExerciseParameter{exercises-name}}}
-\DeclareExerciseTranslation{Portuguese}{to}{do}
-\DeclareExerciseTranslation{Portuguese}{on page}{na página}
-\DeclareExerciseTranslation{Portuguese}{Solution on page}{Solução na página}
+  {
+    \XSIMmixedcase{\GetExerciseParameter{solutions-name}}~dos~
+    \XSIMmixedcase{\GetExerciseParameter{exercises-name}}
+  }
 
 \ExplSyntaxOff
 
