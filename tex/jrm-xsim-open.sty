@@ -2,8 +2,8 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage
   {jrm-xsim-open}
-  {2026/04/11}
-  {0.6}
+  {2026/12/12}
+  {0.7}
   {Open xsim exercise/solution style with configurable options}
 
 \RequirePackage{xcolor}
@@ -72,6 +72,8 @@
 \tl_new:N \l__jrmxsim_exercise_rule_tl
 \tl_new:N \l__jrmxsim_solution_rule_tl
 
+\bool_new:N \l__jrmxsim_default_indent_first_bool
+\bool_new:N \l__jrmxsim_indent_first_bool
 \bool_new:N \l__jrmxsim_default_marker_anchor_text_bool
 \bool_new:N \l__jrmxsim_marker_anchor_text_bool
 \bool_new:N \l__jrmxsim_global_assignment_bool
@@ -236,6 +238,8 @@
     \tl_set:No \l__jrmxsim_exercise_rule_tl         \l__jrmxsim_default_exercise_rule_tl
     \tl_set:No \l__jrmxsim_solution_rule_tl         \l__jrmxsim_default_solution_rule_tl
 
+    \bool_set_eq:NN \l__jrmxsim_indent_first_bool
+                    \l__jrmxsim_default_indent_first_bool
     \bool_set_eq:NN \l__jrmxsim_marker_anchor_text_bool
                     \l__jrmxsim_default_marker_anchor_text_bool
   }
@@ -266,6 +270,13 @@
 
     marker-height .code:n =
       { \__jrmxsim_tl_assign:Nn \l__jrmxsim_default_marker_height_tl {#1} },
+
+    indent-first .choice:,
+    indent-first / true .code:n =
+      { \__jrmxsim_bool_assign_true:N \l__jrmxsim_default_indent_first_bool },
+    indent-first / false .code:n =
+      { \__jrmxsim_bool_assign_false:N \l__jrmxsim_default_indent_first_bool },
+    indent-first .default:n = true,
 
     marker-anchor .choice:,
     marker-anchor / text .code:n =
@@ -323,6 +334,7 @@
       { \__jrmxsim_apply_environment_theme:n {#1} },
 
     title-font .tl_set:N = \l__jrmxsim_title_font_tl,
+    indent-first .bool_set:N = \l__jrmxsim_indent_first_bool,
     left-margin .tl_set:N = \l__jrmxsim_left_margin_tl,
     marker-width .tl_set:N = \l__jrmxsim_marker_width_tl,
     marker-gap .tl_set:N = \l__jrmxsim_marker_gap_tl,
@@ -382,6 +394,8 @@
     marker-gap .code:n = { \jrmxsimsetup*{marker-gap={#1}} },
     content-indent .code:n = { \jrmxsimsetup*{content-indent={#1}} },
     marker-height .code:n = { \jrmxsimsetup*{marker-height={#1}} },
+    indent-first .code:n = { \jrmxsimsetup*{indent-first={#1}} },
+    indent-first .default:n = true,
     marker-anchor .code:n = { \jrmxsimsetup*{marker-anchor={#1}} },
     title-rule-thickness .code:n = { \jrmxsimsetup*{title-rule-thickness={#1}} },
     title-rule-gap .code:n = { \jrmxsimsetup*{title-rule-gap={#1}} },
@@ -420,6 +434,7 @@
   marker-gap           = 0.8em,
   content-indent       = 0pt,
   marker-height        = 1.2\baselineskip,
+  indent-first         = false,
   marker-anchor        = text,
   title-rule-thickness = 0.6pt,
   title-rule-gap       = 0.45ex,
@@ -601,12 +616,26 @@
     \jrmxsimtitleornament:n { \jrmxsimtitletext }%
     \par\nobreak\vspace{\l__jrmxsim_title_after_skip_tl}%
     \par
-    % addmargin narrows \linewidth for nested boxes and lists while
-    % keeping the body page-breakable. Leave the right edge unchanged.
-    \begin{addmargin}[\l__jrmxsim_body_offset_dim]{0pt}
+    \bool_if:NTF \l__jrmxsim_indent_first_bool
+      {
+        % Use the geometry of LaTeX's \list without its initial \item,
+        % which strips the first indent. Let TeX handle \noindent and
+        % block-first bodies without forcing an empty paragraph.
+        \group_begin:
+        \dim_add:Nn \@totalleftmargin { \l__jrmxsim_body_offset_dim }
+        \dim_sub:Nn \linewidth { \l__jrmxsim_body_offset_dim }
+        % As in \@trivlist, group paragraph termination so TeX does not
+        % clear the shape after the first paragraph.
+        \@setpar{{\@@par}}
+        \parshape 1 ~ \@totalleftmargin \linewidth
+        \ignorespaces
+      }
+      { \begin{addmargin}[\l__jrmxsim_body_offset_dim]{0pt} }
   }
   {
-    \end{addmargin}
+    \bool_if:NTF \l__jrmxsim_indent_first_bool
+      { \par \group_end: }
+      { \end{addmargin} }
     \jrmxsimclosingrule:
     \par\addvspace{\baselineskip}%
   }
@@ -638,11 +667,11 @@
 
 \DeclareExerciseTranslation{Fallback}{on-page}{on~page}
 \DeclareExerciseTranslation{English}{on-page}{on~page}
-\DeclareExerciseTranslation{Portuguese}{on-page}{na página}
+\DeclareExerciseTranslation{Portuguese}{on-page}{na~página}
 
 \DeclareExerciseTranslation{Fallback}{solution-on-page}{Solution~on~page}
 \DeclareExerciseTranslation{English}{solution-on-page}{Solution~on~page}
-\DeclareExerciseTranslation{Portuguese}{solution-on-page}{Solução na página}
+\DeclareExerciseTranslation{Portuguese}{solution-on-page}{Solução~na~página}
 
 \DeclareExerciseTranslation{Portuguese}{exercise}{exercício}
 \DeclareExerciseTranslation{Portuguese}{exercises}{exercícios}
