@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=23mm,top=20mm,bottom=19mm,includefoot]{geometry}
+\usepackage{jrm-titlepage}
+\input{reference.inc}
+\manual{jrm-titlepage}{0.2}
+\begin{document}
+\sheet{A cover for a book or course}
+Use \verb|\mytitlepage| at the start of the document. The command makes
+one title page with a full background, a title and subtitle above the
+author and course details. The document class controls page numbering.
+
+\topic{Install and compile}
+Copy \texttt{tex/jrm-titlepage.sty} beside your document. Older
+documents using \texttt{jrmtitlepage} also need
+\texttt{jrmtitlepage.sty}. Use LaTeX 2020-10-01 or later for shipout hooks.
+The package loads geometry, graphicx, xcolor and pgfkeys. Load geometry
+first if you need to pass it options.
+
+\begin{Code}
+\documentclass[11pt,oneside]{book}
+\usepackage[margin=28mm]{geometry}
+\usepackage{jrm-titlepage}
+\begin{document}
+\mytitlepage[
+  title={Functional Programming},
+  subtitle={Functions, types and evaluation},
+  author={Ana Silva},
+  course={Computer Science},
+  institution={School of Computing},
+  namecolor=white!75!cyan,
+  date={December 2026}
+]
+\chapter{Functions}
+The identity function returns its argument.
+\end{document}
+\end{Code}
+Save this as \texttt{book.tex} and run \texttt{latexmk -lualatex book.tex}.
+The example also works with pdfLaTeX and XeLaTeX.
+
+\topic{Use an image}
+Add \verb|logo={seal.pdf},| to the list. The image prints above the title
+at a width of 2\,cm with its aspect ratio preserved. Use a PDF, PNG or
+JPEG accessible to graphicx. Omit the key to leave out the image.
+The bundle example uses \texttt{example-image-a} from the mwe distribution.
+\source{See \texttt{examples/jrm-titlepage-book.tex} for a complete
+Portuguese example with a logo and a custom background.}
+
+\sheet{Command and key reference}
+\verb|\mytitlepage[|\,\textit{key=value, \ldots}\,\verb|]| accepts one
+optional list. Enclose values containing commas in braces. All settings
+are local to the call. The command does not read \verb|\title|,
+\verb|\author| or \verb|\date| from the class.
+
+\topic{Content and colour}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Default & Effect\\\midrule
+\key{logo} & empty & Image filename above the heading.\\
+\key{title} & empty & Large white sans serif heading above the rule.\\
+\key{subtitle} & empty & Smaller white heading below the rule.\\
+\key{author} & empty & Bold first line of the lower block.\\
+\key{course} & empty & Course name in the accent colour.\\
+\key{institution} & empty & Bold institution name.\\
+\key{date} & \texttt{\string\today} & Final line. Use \texttt{date=\{\}} to suppress it.\\
+\key{pagecolor} & \key{titlepagecolor} & Background of the cover sheet.\\
+\key{namecolor} & \key{namecolor} & Colour of the course line only.\\
+\bottomrule
+\end{tabularx}
+
+\topic{Choose contrasting colours}
+The supplied xcolor names use CMYK. \key{titlepagecolor} is
+\texttt{1,.60,0,.40} and \key{namecolor} is \texttt{1,.50,0,.10}.
+The original blues are close in tone. A lighter accent improves course
+legibility. Keep the background dark because the remaining text is white.
+\begin{Code}
+\definecolor{deepteal}{HTML}{103D46}
+\mytitlepage[title={Recursion},course={Algorithms},
+             pagecolor=deepteal,namecolor=white!75!cyan,date={}]
+\end{Code}
+
+\topic{Page layout}
+Use a class with a \texttt{titlepage} environment. Geometry temporarily
+sets a 5\,cm left margin and calculates the remaining dimensions.
+The heading starts after 2\,cm of vertical space. The 1\,pt rule extends
+to 1.3 times the text width. Keep the content short enough for one sheet.
+The background applies only to that sheet. The command saves and reloads
+the active geometry, including changes made with \verb|\newgeometry|.
+
+\source{See the geometry manual on changing layout mid-document and
+the LaTeX kernel shipout documentation on \texttt{shipout/background}.}
+\end{document}

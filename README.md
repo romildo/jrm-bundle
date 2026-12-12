@@ -1,12 +1,13 @@
 # jrm-bundle
 
-Three LaTeX packages for teaching materials. Compile examples from the
+Four LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
 `jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
+| [jrm-titlepage](tex/jrm-titlepage.sty) | Book and course covers with an optional logo | [Portuguese book](examples/jrm-titlepage-book.tex) |
 | [jrm-xsim](tex/jrm-xsim.sty) | Exercises, solutions and page references | [Open](examples/jrm-xsim-open.tex) · [Boxed](examples/jrm-xsim-boxed.tex) · [Mixed layouts](examples/jrm-xsim-mixed.tex) |
 | [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
 | [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
@@ -19,15 +20,28 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
+| [jrm-titlepage 0.2](doc/jrm-titlepage.tex) | Cover text, logo, palette and page layout |
 | [jrm-xsim 1.0](doc/jrm-xsim.tex) | Choosing templates, migrating documents, numbering, margins, colours and deferred answers |
 | [jrm-mintedbox 1.2](doc/jrm-mintedbox.tex) | Generated block, file and inline commands, inherited options and box styling |
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the four PDFs. To build them locally, run `l3build doc` from the repository
+for the five PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Make a book cover
+
+Load `jrm-titlepage` in the preamble and place the command after
+`\begin{document}`. For existing documents using `jrmtitlepage`, install
+the alias file alongside `jrm-titlepage.sty`.
+
+```latex
+\mytitlepage[title={Functional Programming},subtitle={Haskell in practice},
+             author={Ana Silva},course={Computer Science},
+             namecolor=white!75!cyan,date={}]
+```
 
 ## Choose an exercise style
 
@@ -129,9 +143,10 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The XSIM package requests LaTeX2e 2022-06-01 or newer. The other packages
+The XSIM package requests LaTeX2e 2022-06-01 or newer. The title page package requires LaTeX2e 2020-10-01 or newer. The remaining packages
 declare no minimum release date. Earlier distributions have not been verified.
 
+- **Title pages** use geometry, graphicx, xcolor and pgfkeys. The example logo comes from mwe.
 - **XSIM exercises** require XSIM, xcolor, needspace, TikZ, tcolorbox and,
   outside KOMA-Script classes, scrextend. Examples also use English and Brazilian Portuguese Babel
   support, geometry, microtype, amsmath, lipsum, tcolorbox, listings and minted 3.
@@ -141,6 +156,7 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
+latexmk -lualatex examples/jrm-titlepage-book.tex
 latexmk -pdf examples/jrm-xsim-open.tex
 latexmk -pdf examples/jrm-xsim-boxed.tex
 latexmk -lualatex examples/jrm-xsim-mixed.tex

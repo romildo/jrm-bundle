@@ -1,0 +1,23 @@
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[margin=28mm]{geometry}
+\usepackage{jrm-titlepage}
+\definecolor{deepteal}{HTML}{103D46}
+\begin{document}
+\mytitlepage[
+  logo=example-image-a,
+  title={Programação funcional},
+  subtitle={Uma introdução com Haskell},
+  author={Ana Silva},
+  course={Ciência da Computação},
+  institution={Instituto de Computação},
+  date={Dezembro de 2026},
+  pagecolor=deepteal,
+  namecolor=white!75!cyan
+]
+\chapter{Funções}
+A função identidade devolve o argumento que recebe.
+\begin{verbatim}
+id x = x
+\end{verbatim}
+\end{document}

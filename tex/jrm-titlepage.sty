@@ -1,0 +1,68 @@
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{jrm-titlepage}[2026/12/12 v0.2 JRM title pages]
+
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{pgfkeys}
+\RequirePackage{geometry}
+
+\definecolor{titlepagecolor}{cmyk}{1,.60,0,.40}
+\definecolor{namecolor}{cmyk}{1,.50,0,.10}
+
+\pgfkeys{%
+  /mytitlepage/.cd,
+  logo/.store in = \mtp@opt@logo,
+  institution/.store in = \mtp@opt@institution,
+  course/.store in = \mtp@opt@course,
+  title/.store in = \mtp@opt@title,
+  subtitle/.store in = \mtp@opt@subtitle,
+  author/.store in = \mtp@opt@author,
+  date/.store in = \mtp@opt@date,
+  pagecolor/.store in = \mtp@opt@pagecolor,
+  namecolor/.store in = \mtp@opt@namecolor,
+}
+
+\pgfqkeys{/mytitlepage}{%
+  logo={}, institution={}, course={}, title={}, subtitle={}, author={},
+  pagecolor = titlepagecolor,
+  namecolor = namecolor,
+  date = \today,
+}
+
+% Skip missing lines together with their spacing.
+\newcommand*\mtp@line[2]{%
+  \ifx#1\@empty\else
+    \par\vskip\baselineskip
+    \noindent{\sffamily#2#1\par}%
+  \fi}
+
+\newcommand\mytitlepage[1][]{%
+  \begingroup
+  \pgfqkeys{/mytitlepage}{#1}%
+  \savegeometry{jrm-titlepage-before}%
+  \begin{titlepage}
+    \newgeometry{left=5cm}%
+    % Paint just this sheet, leaving the document's page colour intact.
+    \AddToHookNext{shipout/background}{%
+      \put(0,0){\color{\mtp@opt@pagecolor}\rule[-\paperheight]{\paperwidth}{\paperheight}}}%
+    \color{white}\sffamily
+    \setlength{\parindent}{0pt}%
+    \setlength{\parskip}{0pt}%
+    \vspace*{2cm}%
+    \ifx\mtp@opt@logo\@empty\else
+      \includegraphics[width=2cm]{\mtp@opt@logo}\par\medskip
+    \fi
+    {\huge\mtp@opt@title\par}%
+    \makebox[0pt][l]{\rule{1.3\textwidth}{1pt}}\par
+    \ifx\mtp@opt@subtitle\@empty\else
+      {\Large\mtp@opt@subtitle\par}%
+    \fi
+    \vfill
+    \mtp@line\mtp@opt@author{\bfseries}%
+    \mtp@line\mtp@opt@course{\color{\mtp@opt@namecolor}}%
+    \mtp@line\mtp@opt@institution{\bfseries}%
+    \mtp@line\mtp@opt@date{}%
+  \end{titlepage}%
+  \loadgeometry{jrm-titlepage-before}%
+  \endgroup}
+\endinput

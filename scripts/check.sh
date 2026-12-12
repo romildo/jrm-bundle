@@ -39,7 +39,7 @@ compile() {
 for source in examples/*.tex doc/*.tex; do
   case "$source" in
     examples/jrm-mintedbox-*) engines=(lualatex pdf xelatex) ;;
-    examples/jrm-xsim-*) engines=(pdf lualatex xelatex) ;;
+    examples/jrm-xsim-*|examples/jrm-titlepage-*) engines=(pdf lualatex xelatex) ;;
     *) engines=(lualatex) ;;
   esac
   for engine in "${engines[@]}"; do
