@@ -1,0 +1,11 @@
+# Changelog
+
+## Unreleased
+
+- Adopted the LaTeX Project Public License 1.3c or later.
+- Moved packages to `tex/` and renamed the demonstration documents in
+  `examples/`. Run latexmk from the repository root to use the local packages.
+- Added a short guide and regression tests for GHCi indentation, minted
+  options and exercise numbering.
+- Updated jrm-xsim-open from 0.2 to 0.6 with TikZ headings, scoped and
+  global defaults, and separate appearance options for exercises and solutions.

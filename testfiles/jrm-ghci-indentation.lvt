@@ -1,0 +1,20 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-ghci}
+\begin{document}
+\begin{ghci}
+  first
+    second
+\end{ghci}
+\START
+\newread\listing
+\openin\listing=\jobname.listing
+\endlinechar=-1
+\readline\listing to \firstline
+\readline\listing to \secondline
+\closein\listing
+\ExplSyntaxOn
+\TYPE{First~line~length:~\str_count:N\firstline}
+\TYPE{Second~line~length:~\str_count:N\secondline}
+\ExplSyntaxOff
+\END

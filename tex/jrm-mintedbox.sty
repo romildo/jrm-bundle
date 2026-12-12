@@ -1,0 +1,96 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-mintedbox}[2026/04/26 v1.2 TColorBox wrapper for Minted]
+
+% ==============================================================================
+% DEPENDENCIES
+% ==============================================================================
+\RequirePackage{xcolor}
+\RequirePackage{minted}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{minted, skins, breakable, hooks}
+
+% ==============================================================================
+% COLOR DEFINITIONS
+% ==============================================================================
+% Define default colors that the user can override in their main document
+% using \colorlet{jrmcodebg}{newcolor}
+\colorlet{jrmcodebg}{black!5}
+\colorlet{jrmcodeframe}{black!60}
+
+% ==============================================================================
+% TCOLORBOX MASTER STYLE SETUP
+% ==============================================================================
+% We keep the master style in the global /tcb/ namespace because it has a
+% unique, safe name and tcolorbox needs to find it natively.
+\tcbset{
+  jrmcodebox/.style={
+    enhanced,
+    breakable,
+    colback=jrmcodebg,% Your custom background
+    colframe=jrmcodeframe,% Your border color
+    boxrule=0.5pt,% Border thickness
+    arc=3pt,% Rounded corners
+    left=2mm, right=2mm, top=2mm, bottom=2mm,% Padding
+    listing only,% Don't try to compile the code as LaTeX!
+    minted options={autogobble, tabsize=2} % Base default global minted options
+  }
+}
+
+% ==============================================================================
+% PRIVATE NAMESPACE FOR SHORTCUT KEYS (NEW)
+% ==============================================================================
+% Instead of polluting \tcbset, we define our shortcuts in a private path.
+\pgfkeys{
+  /jrmbox/.cd,
+  .search also={/tcb}, % Fallback to standard tcolorbox keys if not found here
+  %
+  % We use absolute paths (/tcb/...) on the right side of the style definition 
+  % to guarantee these map back to the correct tcolorbox internal keys.
+  escapeinside/.style={/tcb/minted options app={escapeinside=#1}},
+  linenos/.style={/tcb/minted options app={linenos=#1}},
+  mathescape/.style={/tcb/minted options app={mathescape=#1}},
+  fontsize/.style={/tcb/minted options app={fontsize=#1}},
+  autogobble/.style={/tcb/minted options app={autogobble=#1}},
+  %
+  bgcolor/.style={/tcb/colback=#1}
+}
+
+% ==============================================================================
+% GENERATOR MACRO
+% ==============================================================================
+% Usage: \DeclareMintedBox{language}[optional tcolorbox/minted keys]
+% Example: \DeclareMintedBox{haskell} generates:
+%   1. \begin{haskellcode}[options] ... \end{haskellcode}
+%   2. \haskellfile[options]{filename}
+%   3. \haskellinline|code|
+% Note: Do not use special characters in the language name (e.g., use 'cpp' not 'c++')
+% 'm' means mandatory brace argument, 'O{}' means optional bracket argument (default empty)
+\NewDocumentCommand{\DeclareMintedBox}{ m O{} }{%
+  %
+  % 1. Create the block environment
+  %    Using \NewTCBListing with '!O{}' prevents space/newline gobbling.
+  \NewTCBListing{#1code}{ !O{} }{%
+    jrmcodebox,           % Load the master defaults
+    minted language=#1,   % Set the syntax language
+    /jrmbox/.cd,   % <--- KEY CHANGE: Switch to our private namespace before parsing user options
+    #2,            % Parse language-specific defaults via /jrmbox/
+    ##1            % Parse instance-specific overrides via /jrmbox/
+  }%
+  %
+  % 2. Create the file input command
+  %    Using \NewTCBInputListing mapping standard xparse arguments (O{} m).
+  % \expandafter is needed to build the macro name
+  \expandafter\NewTCBInputListing\expandafter{\csname #1file\endcsname}{ O{} m }{%
+    jrmcodebox,
+    minted language=#1,
+    listing file={##2},
+    /jrmbox/.cd,   % <--- KEY CHANGE
+    #2,
+    ##1
+  }%
+  %
+  % 3. Create the inline command (delegated directly to minted)
+  \newmintinline{#1}{}%
+}
+
+\endinput
