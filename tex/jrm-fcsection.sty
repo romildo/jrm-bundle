@@ -1,0 +1,289 @@
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{jrm-fcsection}[2026/12/12 v0.2 TikZ chapter and section headings]
+\RequirePackage[explicit]{titlesec}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\RequirePackage{tikzpagenodes}
+\usetikzlibrary{calc,shapes.misc,backgrounds,shadings}
+
+% SVG values from svgnam.def, also usable when xcolor was loaded earlier.
+\providecolor{ForestGreen}{rgb}{.132,.545,.132}
+\providecolor{OrangeRed}{rgb}{1,.27,0}
+\providecolor{MidnightBlue}{rgb}{.098,.098,.44}
+\providecolor{LightSkyBlue}{rgb}{.53,.808,.98}
+
+\ExplSyntaxOn
+\newlength\LeftSep
+\newlength\RightSep
+\newlength\VertLineWd
+\newlength\RuleAddition
+
+% The rule width and extension default to zero.
+\setlength\LeftSep{.25\marginparsep}
+\setlength\RightSep{.75\marginparsep}
+
+\tikzset{
+  titlelabel/base/.style={
+    rounded~rectangle,
+    rounded~rectangle~west~arc=none,
+    thick,
+    inner~xsep=1em,
+    outer~sep=auto,
+    fill=gray!10,
+    align=right,
+    font=\normalfont\LARGE\bfseries\sffamily,
+  },
+  titletext/base/.style={
+    thin,
+    inner~xsep=0pt,
+    outer~sep=auto,
+    align=justify,
+    font=\normalfont\Large\sffamily\bfseries,
+  },
+  titlerule/base/.style={
+    outer~sep=auto,
+    fill=gray!50,
+  },
+
+  % Chapter
+  titlelabel/chapter/.style={titlelabel/base,
+    draw=cyan!65,
+    fill=cyan!40,
+    font=\normalfont\Huge\sffamily,
+  },
+  titletext/chapter/.style={titletext/base,
+    inner~xsep=1ex,
+    inner~ysep=3ex,
+    fill=cyan!20,
+    font=\normalfont\huge\bfseries\sffamily,
+  },
+  titlerule/chapter/.style={titlerule/base,
+    fill=cyan!60,
+  },
+
+  % Section
+  titlelabel/section/.style={titlelabel/base,
+    fill=cyan!40,
+    font=\normalfont\Large\sffamily,
+  },
+  titletext/section/.style={titletext/base,
+    fill=cyan!15,
+    font=\normalfont\Large\bfseries\sffamily,
+  },
+  titlerule/section/.style={titlerule/base,
+    fill=cyan!40,
+  },
+
+  % Subsection
+  titlelabel/subsection/.style={titlelabel/base,
+    fill=ForestGreen!40,
+    font=\normalfont\large\sffamily,
+  },
+  titletext/subsection/.style={titletext/base,
+    fill=ForestGreen!15,
+    font=\normalfont\large\bfseries\sffamily,
+  },
+  titlerule/subsection/.style={titlerule/base,
+    fill=ForestGreen!40,
+  },
+
+  % Subsubsection
+  titlelabel/subsubsection/.style={titlelabel/base,
+    fill=OrangeRed!40,
+    font=\normalfont,
+  },
+  titletext/subsubsection/.style={titletext/base,
+    fill=OrangeRed!15,
+    font=\normalfont\bfseries\sffamily,
+  },
+  titlerule/subsubsection/.style={titlerule/base,
+    fill=OrangeRed!40,
+  },
+}
+
+\keys_define:nn { fc/section }
+  {
+    leftsep           .dim_set:N = \LeftSep,
+    rightsep          .dim_set:N = \RightSep,
+    verticalrulewidth .dim_set:N = \VertLineWd,
+    ruleaddition      .dim_set:N = \RuleAddition,
+    labelinmargin     .bool_set:N = \l__fc_margin_bool,
+    labelinmargin     .default:n = true,
+  }
+\NewDocumentCommand{\fcsectionsetup}{ m }
+  { \keys_set:nn { fc/section } {#1} }
+
+\box_new:N \l__fc_label_box
+\dim_new:N \l__fc_reserved_dim
+\dim_new:N \g__fc_padding_dim
+\dim_new:N \g__fc_chapter_dim
+\box_new:N \l__fc_chapter_box
+\dim_new:N \l__fc_drop_dim
+
+% The starred form omits the label. Do not evaluate counters in that case.
+\NewDocumentCommand{\FCSectionBlock}{ s m m }
+  {
+    \group_begin:
+    \dim_zero:N \l__fc_reserved_dim
+    \IfBooleanF{#1}
+      {
+        \hbox_set:Nn \l__fc_label_box
+          { \tikz[baseline=(label.base)]
+              \node[titlelabel/#2] (label) {\strut\use:c{the#2}}; }
+        \dim_set:Nn \l__fc_reserved_dim
+          { \box_wd:N \l__fc_label_box + \LeftSep }
+      }
+    \bool_if:NTF \l__fc_margin_bool
+      { \dim_zero:N \l__fc_reserved_dim }
+      { \dim_add:Nn \l__fc_reserved_dim {\VertLineWd+\RightSep} }
+    \begin{tikzpicture}
+      % Evaluate the style's horizontal padding inside its TikZ group.
+      \path[titletext/#2] \pgfextra{
+        \pgfmathsetlengthmacro\fc@padding{\pgfkeysvalueof{/pgf/inner~xsep}}
+        \dim_gset:Nn \g__fc_padding_dim {\fc@padding}
+      };
+      \node[titletext/#2,anchor=base~west,outer~sep=0pt,
+            text~width={\dim_eval:n{\linewidth-\l__fc_reserved_dim-2\g__fc_padding_dim}}]
+        (T) {\strut#3\strut};
+      \begin{scope}[overlay]
+        \IfBooleanF{#1}
+          {
+            \begin{scope}[on~background~layer]
+              \fill[titletext/#2]
+                ([xshift=-\LeftSep-\RightSep-\VertLineWd]T.north~west)
+                rectangle (T.south~west);
+            \end{scope}
+            \node[inner~sep=0pt,outer~sep=0pt,anchor=base~east]
+              at ([xshift=-\LeftSep-\RightSep-\VertLineWd]T.base~west)
+              {\box_use:N \l__fc_label_box};
+          }
+        \bool_if:nT { !#1 || !\l__fc_margin_bool }
+          {
+            \fill[titlerule/#2]
+              ([xshift=-\RightSep,yshift=\RuleAddition]T.north~west)
+              rectangle
+              ([xshift=-\RightSep-\VertLineWd,yshift=-\RuleAddition]T.south~west);
+          }
+      \end{scope}
+      \path ([xshift=-\l__fc_reserved_dim]T.west);
+    \end{tikzpicture}
+    \group_end:
+  }
+
+\NewDocumentCommand{\FCChapterBlock}{ s m }
+  {
+    % Typeset the title once. Lower very tall banners to keep the top
+    % edge on the page, then reserve space down to the bottom edge.
+    \hbox_set:Nn \l__fc_chapter_box
+      {
+        \tikz \node[
+          rounded~corners,inner~xsep=.5\marginparsep,inner~ysep=2ex,
+          shade,shading=axis,
+          top~color=MidnightBlue,bottom~color=MidnightBlue!70,
+          font=\normalfont\sffamily\Huge\bfseries,
+          text=white,text~width=\textwidth,align=center
+        ] {#2};
+      }
+    \dim_set:Nn \l__fc_drop_dim
+      { \dim_max:nn {0pt} {(\box_ht:N \l__fc_chapter_box
+                             +\box_dp:N \l__fc_chapter_box)/2-2.5cm} }
+    \begin{tikzpicture}[remember~picture, overlay]
+      \node[
+        shade, shading=axis,
+        top~color=MidnightBlue!90, bottom~color=LightSkyBlue!10,
+        minimum~width=\paperwidth,
+        minimum~height=3cm,
+        anchor=north~west,
+        inner~sep=0pt,
+        name=pageheader,
+        ] at (current~page.north~west) {};
+
+      \node[inner~sep=0pt,outer~sep=0pt,yshift=-\l__fc_drop_dim]
+        (chaptertitle) at (current~page~text~area.north|-pageheader.south)
+        {\box_use:N \l__fc_chapter_box};
+
+      \IfBooleanF{#1}{
+        \node[
+          overlay,
+          anchor=east,
+          outer~sep=auto,
+          font=\normalfont\sffamily\itshape,
+          text=blue,
+          align=left,
+          name=chapternumber,
+          ] at ([xshift=-\marginparsep]chaptertitle.west |- pageheader) {\resizebox{24pt}{!}{\thechapter}};
+      }
+
+      \path
+      let \p1=(current~page~text~area.north),
+          \p2=(chaptertitle.south),
+          \n1={\y1-\y2},
+          in \pgfextra{
+            \dim_gset:Nn \g__fc_chapter_dim {\n1}
+          };
+
+    \end{tikzpicture}
+
+    \vspace*{\dim_max:nn{0pt}{\g__fc_chapter_dim}}
+  }
+
+% -------------------- installer: apply to \section --------------------
+\NewDocumentCommand{\fcsectionapply}{}
+  {
+    % Configure formatting
+    \cs_if_exist:NT \chapter
+      {
+        \titleformat{\chapter}{}{}{0em}
+          {\FCChapterBlock{##1}}
+        \titleformat{name=\chapter,numberless}{}{}{0em}
+          {\FCChapterBlock*{##1}}
+        \titlespacing*{\chapter}{0pt}{0pt}{2ex plus 1ex minus .2ex}
+      }
+
+    \titleformat{\section}{}{}{0em}
+      {\FCSectionBlock{section}{##1}}
+
+    \titleformat{name=\section,numberless}{}{}{0em}
+      {\FCSectionBlock*{section}{##1}}
+
+    \titleformat{\subsection}{}{}{0em}
+      {\FCSectionBlock{subsection}{##1}}
+
+    \titleformat{name=\subsection,numberless}{}{}{0em}
+      {\FCSectionBlock*{subsection}{##1}}
+
+    \titleformat{\subsubsection}{}{}{0em}
+      {\FCSectionBlock{subsubsection}{##1}}
+
+    \titleformat{name=\subsubsection,numberless}{}{}{0em}
+      {\FCSectionBlock*{subsubsection}{##1}}
+
+    \titleformat{\paragraph}[hang]
+      {\normalfont\itshape\bfseries\color{blue}}
+      {}{0em}{##1}
+
+    \titleformat{name=\paragraph,numberless}[hang]
+      {\normalfont\itshape\bfseries\color{blue}}
+      {}{0em}{##1}
+
+    % Configure spacing
+    \titlespacing*{\section}{0pt}
+      {3.5ex plus 1ex minus .2ex}
+      {1.5ex plus .5ex minus .1ex}
+
+    \titlespacing*{\subsection}{0pt}
+      {3ex plus .8ex minus .2ex}
+      {1.25ex plus .3ex minus .1ex}
+
+    \titlespacing*{\subsubsection}{0pt}
+      {2.5ex plus .5ex minus .1ex}
+      {1ex plus .2ex minus .1ex}
+
+    \titlespacing*{\paragraph}{0pt}
+      {1.8ex plus .4ex minus .1ex}
+      {.8ex plus .1ex minus .4ex}
+  }
+
+\ExplSyntaxOff
+\endinput

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added jrm-fcsection 0.2 with TikZ chapter banners and section labels.
+  Fixed the extra argument consumed by section blocks, handled preloaded
+  xcolor and added examples for the standard book and article classes.
+
 - Added jrm-linkedlist and jrm-trainlist 1.1 with Portuguese classroom
   examples and individual reference manuals. Empty linked lists now
   display `[]` and short trains have room for their captions.

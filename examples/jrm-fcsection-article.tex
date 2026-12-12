@@ -1,0 +1,20 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{jrm-fcsection}
+\usepackage[colorlinks,linkcolor=teal]{hyperref}
+\fcsectionsetup{leftsep=4pt,rightsep=6pt,verticalrulewidth=2pt}
+\tikzset{titletext/section/.append style={fill=teal!10},
+         titlelabel/section/.append style={fill=teal!40},
+         titlerule/section/.append style={fill=teal}}
+\fcsectionapply
+\begin{document}
+\section{Folds over lists}\label{sec:folds}
+A fold replaces the constructors of a list with an operation and a starting value.
+\subsection{An example}
+For addition, replace the empty list with zero.
+\subsubsection*{Check your answer}
+What is the sum of the empty list?
+\section*{Further reading}
+Return to Section~\ref{sec:folds} to compare the two cases.
+\end{document}
