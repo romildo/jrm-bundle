@@ -3,7 +3,9 @@ sourcefiledir = "tex"
 sourcefiles = {"*.sty"}
 installfiles = {"*.sty"}
 docfiledir = "doc"
-typesetfiles = {"jrm-bundle.tex"}
+typesetfiles = {"jrm-*.tex"}
+docfiles = {"reference.inc"}
+typesetexe = "lualatex"
 checkengines = {"luatex"}
 stdengine = "luatex"
 checkopts = "-interaction=nonstopmode -halt-on-error"

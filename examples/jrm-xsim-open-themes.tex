@@ -1,14 +1,17 @@
 \documentclass[11pt,oneside]{book}
 
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[brazil]{babel}
+\usepackage[brazilian]{babel}
 \usepackage[a4paper,margin=26mm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{lipsum}
 \usepackage{tcolorbox}
 \tcbuselibrary{breakable}
+\usepackage{listings}
+\usepackage{minted}
+% XSIM must preserve verbatim input for lstlisting and minted.
+\usepackage[use-files]{xsim}
 
 \usepackage[within=auto,theme=default]{jrm-xsim-open}
 
@@ -20,36 +23,38 @@
 
 This document demonstrates the \texttt{jrm-xsim-open} package.
 
+The same Haskell fragment appears in a listing and in the highlighted
+answer key. Compare the columns of the three bindings after \texttt{let}.
+
 \begin{exercise}[subtitle={Correcting indentation}]
-The code below is functionally correct, but badly indented, which causes
-a compilation error due to the layout rule. Fix the indentation so that the
-program works.
+The following Haskell definition violates the layout rule.
+Correct the indentation without changing the expressions.
 
-\begin{tcolorbox}[breakable, colback=black!3, colframe=black!25, title=Inner breakable box]
-\ttfamily
-raizes a b c =\\
-\quad let delta = b\^{}2 - 4*a*c\\
-\quad x1 = (-b + sqrt delta) / (2*a)\\
-\qquad x2 = (-b - sqrt delta) / (2*a)\\
-\quad in (x1, x2)
+\begin{lstlisting}[frame=single, columns=fullflexible, keepspaces=true, basicstyle=\ttfamily, language=haskell]
+raizes a b c =
+  let delta = b^2 - 4*a*c
+    x1 = (-b + sqrt delta) / (2*a)
+      x2 = (-b - sqrt delta) / (2*a)
+  in (x1, x2)
+\end{lstlisting}
+
+\begin{tcolorbox}[breakable,title=Layout hint]
+The first token after \texttt{let} fixes the column for the other bindings.
 \end{tcolorbox}
-
-\lipsum[2]
 \end{exercise}
 
 \begin{solution}
 One possible correction is:
-\[
-  \begin{array}{l}
-  \texttt{raizes a b c =}\\
-  \texttt{\ \ let delta = b\^{}2 - 4*a*c}\\
-  \texttt{\ \ \ \ x1 = (-b + sqrt delta) / (2*a)}\\
-  \texttt{\ \ \ \ x2 = (-b - sqrt delta) / (2*a)}\\
-  \texttt{\ \ in (x1, x2)}
-  \end{array}
-\]
 
-\lipsum[3-4]
+\begin{minted}[frame=single, autogobble, breaklines]{haskell}
+raizes a b c =
+  let delta = b^2 - 4*a*c
+      x1 = (-b + sqrt delta) / (2*a)
+      x2 = (-b - sqrt delta) / (2*a)
+  in (x1, x2)
+\end{minted}
+
+The names \texttt{delta}, \texttt{x1} and \texttt{x2} now line up.
 \end{solution}
 
 {\jrmxsimsetup{marker-anchor=body,theme=gray}
@@ -92,6 +97,199 @@ exercise/solution style is no longer implemented as a breakable \texttt{tcolorbo
 \lipsum[9-10]
 \end{solution}
 
+\clearpage
+\section{First paragraphs}
+\begin{exercise}[subtitle={Recuo padrão}]
+Primeiro parágrafo sem recuo. Compare a posição da primeira palavra
+com a linha seguinte e com o início do segundo parágrafo.
+
+Segundo parágrafo com o recuo normal do documento.
+\end{exercise}
+
+\begin{exercise}[appearance={indent-first=true,marker-anchor=body},
+  subtitle={Recuo no primeiro parágrafo}]
+Primeiro parágrafo com recuo. Compare a posição da primeira palavra
+com a linha seguinte e com o início do segundo parágrafo.
+
+Segundo parágrafo com o recuo normal do documento.
+\end{exercise}
+\begin{solution}[appearance={indent-first=true,marker-anchor=body}]
+Primeiro parágrafo da solução com o mesmo recuo.
+
+Segundo parágrafo da solução. A lista começa na margem do corpo.
+\begin{enumerate}
+  \item Confira os dois parágrafos.
+    \begin{description}
+      \item[Recuo] Verifique os seguintes pontos.
+        \begin{itemize}
+          \item O texto respeita a margem direita.
+          \item O marcador da lista mantém sua posição.
+        \end{itemize}
+    \end{description}
+  \item Confira o alinhamento após a lista interna.
+\end{enumerate}
+\end{solution}
+
+\section{Nested lists across pages}
+\begin{exercise}[appearance={indent-first=true},subtitle=Lists]
+Compare the safety and progress guarantees in the following hierarchy.
+Check how the list labels align when the text crosses a page boundary.
+
+\begin{enumerate}
+
+  \item \textbf{Consensus protocols.}
+  A consensus protocol allows a set of processes to agree on a single
+  value despite crashes and arbitrary message delays. Correctness is
+  usually stated in terms of \emph{safety} (no two correct processes
+  decide differently) and \emph{liveness} (every correct process
+  eventually decides). In practice, protocols are designed under a
+  partial-synchrony assumption, because deterministic consensus cannot guarantee termination in a
+  fully asynchronous system with even one possible crash.
+
+  \begin{description}
+
+    \item[Paxos.]
+    Paxos structures each decision as a two-phase exchange between
+    proposers, acceptors, and learners. A proposer first gathers
+    promises from a quorum of acceptors, then submits a value; an
+    acceptor refuses to accept a lower-numbered proposal after having
+    promised a higher one. The protocol tolerates the failure of a
+    minority of acceptors and guarantees that at most one value is
+    chosen per instance.
+
+    \begin{itemize}
+      \item \emph{Safety argument.} Two quorums of acceptors always
+      intersect, so any two proposals that gather majorities share at
+      least one acceptor. That intersection forces the second proposer
+      to adopt the value already accepted, which prevents divergent
+      decisions without any additional locking mechanism.
+
+      \item \emph{Liveness caveat.} If two proposers repeatedly issue
+      competing proposals with increasing ballot numbers, neither may
+      make progress -- the classic dueling-proposers scenario. A leader
+      election layer (or randomized back-off) is therefore added on top
+      of the bare protocol to ensure eventual completion.
+
+      \item \emph{Multi-Paxos.} Rather than running one instance per
+      value, Multi-Paxos elects a stable leader and amortizes the
+      phase-one cost across a log of decisions. This reduces the
+      per-command latency to a single round trip while preserving the
+      original safety properties.
+    \end{itemize}
+
+    \item[Raft.]
+    Raft decomposes consensus into leader election, log replication,
+    and safety, and was explicitly designed for comprehensibility. Time
+    is divided into terms, each beginning with an election in which a
+    candidate requests votes from its peers; the candidate that secures
+    a majority becomes leader for that term and serves client requests.
+
+    \begin{itemize}
+      \item \emph{Log matching.} Entries are appended with monotonically
+      increasing indices, and a follower accepts an entry only if its log
+      matches the leader's up to the previous index. This inductive
+      invariant guarantees that any two logs agreeing at an index agree on
+      all preceding entries as well.
+
+      \item \emph{Leader completeness.} A candidate may only win if its
+      log is at least as up-to-date as those of a majority of peers.
+      Combined with the log-matching property, this ensures that any
+      committed entry remains present in the log of every future leader.
+
+      \item \emph{Membership changes.} Cluster reconfiguration proceeds
+      through joint consensus, in which decisions require majorities in
+      both the old and new configurations. This avoids split-brain
+      situations during the transition window.
+    \end{itemize}
+
+  \end{description}
+
+  \item \textbf{Replication strategies.}
+  Replication keeps redundant copies of state across nodes to improve
+  availability, durability, and read throughput. The choice of strategy
+  trades off consistency against latency and partition tolerance, and
+  is therefore the central design decision in any geo-replicated
+  datastore.
+
+  \begin{description}
+
+    \item[Primary-backup.]
+    A single designated primary serializes all writes, then forwards
+    them to backups in a deterministic order. Reads may be served by
+    backups when the application tolerates staleness. Because the
+    primary is the sole writer, the ordering of operations is trivially
+    preserved, at the cost of a single point of failure and failover
+    latency.
+
+    \begin{itemize}
+      \item \emph{Synchronous mode.} The primary waits for every backup
+      to acknowledge before replying to the client, guaranteeing that an
+      acknowledged write is durable on all replicas. Throughput is
+      bounded by the slowest backup, so this mode is typically used
+      only for small, latency-insensitive state.
+
+      \item \emph{Asynchronous mode.} The primary replies as soon as it
+      has logged the write locally, and backups catch up in the
+      background. This yields much lower write latency but allows
+      committed data to be lost if the primary fails before the
+      propagation completes.
+
+      \item \emph{Failover.} Detecting the failure of the primary and
+      promoting a backup requires a lease or a consensus round to avoid
+      two primaries being active at once. The new primary must reconcile
+      any divergent tail of the log before accepting new writes.
+    \end{itemize}
+
+    \item[Quorum-based.]
+    In a quorum system every write is acknowledged by a write quorum of
+    size $W$ and every read queries a read quorum of size $R$. If
+    $W + R > N$, where $N$ is the number of replicas, any read quorum
+    intersects every write quorum and therefore observes the latest
+    committed value. Tuning $W$ and $R$ directly trades read latency
+    against write latency and failure tolerance.
+
+    \begin{itemize}
+      \item \emph{Read-one write-all.} Choosing $W=N$ and $R=1$
+      maximizes read throughput but makes every write depend on the
+      availability of all replicas. It is appropriate for read-heavy
+      workloads deployed over a reliable local network.
+
+      \item \emph{Majority quorums.} Setting $W = R = \lfloor N/2
+      \rfloor + 1$ tolerates the failure of a minority of nodes while
+      keeping reads and writes balanced. This is the configuration
+      adopted by most production key-value stores with tunable
+      consistency.
+
+      \item \emph{Version reconciliation.} When replicas hold divergent
+      values for the same key, the coordinator resolves conflicts using
+      per-key version vectors or last-writer-wins timestamps. The choice
+      of reconciliation rule determines whether the system exposes a
+      strong or an eventually consistent view.
+    \end{itemize}
+
+  \end{description}
+
+\end{enumerate}
+
+\begin{tcolorbox}[breakable,title=After the lists]
+This box should return to the exercise margins.
+\end{tcolorbox}
+\end{exercise}
+
+\begin{exercise}[subtitle=Verbatim input,appearance={indent-first=true}]
+\begin{minted}[frame=single]{haskell}
+double x = 2 * x  -- #1: 100% of the input
+\end{minted}
+Evaluate \texttt{double 7}. The comment contains literal TeX characters.
+\end{exercise}
+\begin{solution}
+\begin{lstlisting}[language=Haskell, basicstyle=\ttfamily, frame=single]
+result = double 7  -- #1: 100% of the input
+\end{lstlisting}
+The result is 14.
+\end{solution}
+
+\clearpage
 \printsolutions
 
 \end{document}

@@ -10,6 +10,24 @@ examples from the repository root.
 | [jrm-mintedbox](tex/jrm-mintedbox.sty) | Reusable syntax-highlighted code boxes for each language | [Haskell, C and TeX](examples/jrm-mintedbox-languages.tex) |
 | [jrm-ghci](tex/jrm-ghci.sty) | Typesetting interactive Haskell transcripts with styled prompts | [GHCi sessions](examples/jrm-ghci-basic.tex) |
 
+## Reference manuals
+
+Start with the [three-page guide](doc/jrm-bundle.tex) for a working example
+of each package. The versioned manuals cover the bundle's public interfaces,
+initial values, option precedence and troubleshooting.
+
+| Manual source | What to look up |
+| --- | --- |
+| [jrm-xsim-open 0.7](doc/jrm-xsim-open.tex) | Numbering, local overrides, margin calculations, palette values and deferred solutions |
+| [jrm-mintedbox 1.2](doc/jrm-mintedbox.tex) | Generated block, file and inline commands, inherited options and box styling |
+| [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
+
+Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
+for the four PDFs. To build them locally, run `l3build doc` from the repository
+root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
+the filename you want. Keep [reference.inc](doc/reference.inc) alongside
+the manual sources. It supplies the shared page layout and build notes.
+
 ## Write an exercise sheet
 
 Save this as `example.tex` and run `latexmk -lualatex example.tex`.
@@ -41,6 +59,36 @@ Fourteen.
 - Set `appearance` separately on an exercise and its solution. Keep the
   braces around a list of keys so XSIM treats it as one value.
 
+The body inset defaults to the sum of `marker-width`, `marker-gap` and
+`content-indent`. Set `appearance={left-margin=2em}` on an exercise or
+solution to override it. Nested boxes use the remaining `\linewidth` and
+keep the outer right edge. Leave their width at its default for this behavior.
+
+### First paragraphs and verbatim code
+
+By default the first paragraph starts flush with the body. To follow the
+usual Brazilian Portuguese convention, use the preamble below. The first
+paragraph takes the document's `\parindent`. Set it to a nonzero length
+if your class uses zero. An explicit `\noindent` still works.
+
+~~~latex
+\usepackage[use-files]{xsim}
+\usepackage{listings}
+\usepackage{minted}
+\usepackage[indent-first=true]{jrm-xsim-open}
+~~~
+
+Use `\jrmxsimsetup{indent-first=true}` for a group or
+`appearance={indent-first=false}` for one exercise or solution.
+The setting controls prose independently of the body margin and marker.
+
+XSIM normally captures bodies as macro arguments. For verbatim environments
+such as `lstlisting` and `minted`, load XSIM with `use-files` before
+loading the style. This preserves line endings and special characters in
+separate body files, including for deferred solutions. Put each closing
+environment command on its own line. Documents without verbatim material
+can omit the first three packages above.
+
 ## Typeset code
 
 Load `jrm-mintedbox` and put `\DeclareMintedBox{haskell}` in the preamble.
@@ -64,7 +112,7 @@ distributions have not been verified.
 
 - **Exercises** require XSIM, xcolor, needspace, TikZ and, outside KOMA-Script
   classes, scrextend. The book example also uses Brazilian Portuguese Babel
-  support, geometry, microtype, amsmath, lipsum and tcolorbox.
+  support, geometry, microtype, amsmath, lipsum, tcolorbox, listings and minted 3.
 - **Code and transcripts** use xcolor, PGF, tcolorbox and minted 3.
   Install the `latexminted` helper and its Python dependencies, including
   Pygments. Keep TeX Live's default restricted shell escape enabled.
@@ -87,7 +135,8 @@ Use Git tags for releases.
 
 Run the commands above from the repository root. [latexmkrc](latexmkrc)
 adds `tex/` to the TeX search path for these builds.
-Build the [short guide](doc/jrm-bundle.tex) with
+The [package guide](doc/jrm-bundle.tex) covers margin settings, listing options,
+file inclusion and multiline prompts with rendered examples. Build it with
 `latexmk -lualatex doc/jrm-bundle.tex`.
 
 Use `examples/<package>-<feature>.tex` for standalone demonstrations.
@@ -102,7 +151,7 @@ See the [changelog](CHANGELOG.md) for recent changes.
 
 Run `./scripts/check.sh` from the repository root with TeX Live 2026,
 latexmk and latexminted on your path. Each invocation builds the examples
-and guide in a fresh directory under `build/ci/`. The script also runs
+and documentation in a fresh directory under `build/ci/`. The script also runs
 the regression suite. Compilation failures, missing PDFs, unresolved
 references and regression differences fail the check. Layout warnings and
 ChkTeX diagnostics are advisory.

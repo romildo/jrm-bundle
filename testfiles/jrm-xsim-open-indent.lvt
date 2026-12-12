@@ -1,0 +1,54 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage[indent-first,left-margin=12pt]{jrm-xsim-open}
+\xsimsetup{solution/print=true}
+\setlength{\parindent}{18pt}
+% The LuaTeX test engine records actual horizontal positions at shipout.
+\newwrite\positions
+\newcommand{\recordstart}[1]{%
+  \leavevmode\savepos\write\positions{\string\def\string#1{\the\lastxpos}}Text.}
+\newcommand{\offset}[1]{\the\dimexpr#1sp-\originpos sp\relax}
+\begin{document}
+\immediate\openout\positions=\jobname.pos
+\noindent\recordstart\originpos
+\begin{exercise}
+\recordstart\firstpos
+
+\recordstart\secondpos
+
+\noindent\recordstart\flushpos
+\begin{enumerate}
+\item List
+\begin{description}
+\item[Label] Nested
+\begin{itemize}
+\item Inside
+\end{itemize}
+\end{description}
+\end{enumerate}
+\noindent\recordstart\afterlistpos
+\end{exercise}
+\begin{solution}[appearance={indent-first=false}]
+\recordstart\solutionpos
+\end{solution}
+{\jrmxsimsetup{indent-first=false}
+\begin{exercise}
+\recordstart\localpos
+\end{exercise}}
+\begin{exercise}
+\recordstart\restoredpos
+\end{exercise}
+\noindent\recordstart\outsidepos
+\clearpage
+\immediate\closeout\positions
+\input{\jobname.pos}
+\START
+\TYPE{First: \offset\firstpos}
+\TYPE{Second: \offset\secondpos}
+\TYPE{No indent: \offset\flushpos}
+\TYPE{After nested lists: \offset\afterlistpos}
+\TYPE{Solution override: \offset\solutionpos}
+\TYPE{Scoped override: \offset\localpos}
+\TYPE{Restored: \offset\restoredpos}
+\TYPE{Outside: \offset\outsidepos}
+\END

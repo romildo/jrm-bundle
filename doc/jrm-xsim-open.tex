@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage{jrm-xsim-open}
+\input{reference.inc}
+\manual{jrm-xsim-open}{0.7}
+\xsimsetup{solution/print=true}
+\begin{document}
+\sheet{Exercises and solutions}
+Use this package to give XSIM exercises and answers an open layout.
+The heading, vertical marker and closing rule frame the text without
+enclosing it in a box. Long bodies can span pages.
+
+\textbf{Find it here}\quad 1 Quick start \quad 2 Commands and numbering
+\quad 3 Layout keys\par
+4 Themes and colour values \quad 5 Answer keys, verbatim input and troubleshooting
+
+\topic{Install and compile}
+\installinfo\ The style loads xcolor, needspace, TikZ and XSIM.
+Outside KOMA-Script classes it also loads scrextend for \texttt{addmargin}.
+No external highlighter is required for ordinary exercises.
+Save the following as \texttt{lesson.tex} and run
+\texttt{latexmk -lualatex lesson.tex}. Allow all passes for references.
+
+\topic{A complete document with an inline answer}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-xsim-open}
+\xsimsetup{solution/print=true}
+\begin{document}
+\begin{exercise}[subtitle={Consecutive numbers}]
+Which two consecutive integers add up to 17?
+\end{exercise}
+\begin{solution}[appearance={theme=warm,marker-anchor=body}]
+Write the integers as \(n\) and \(n+1\).
+Then \(2n+1=17\), so the pair is 8 and 9.
+\end{solution}
+\end{document}
+\end{Code}
+\topic{Rendered result}
+\begin{exercise}[subtitle={Consecutive numbers}]
+Which two consecutive integers add up to 17?
+\end{exercise}
+\begin{solution}[appearance={theme=warm,marker-anchor=body}]
+Write the integers as \(n\) and \(n+1\).
+Then \(2n+1=17\), so the pair is 8 and 9.
+\end{solution}
+The solution uses a separate palette. Its opening and closing markers
+align with the indented body. The exercise uses the outer text edge.
+\source{See \texttt{examples/jrm-xsim-open-themes.tex}.
+The bundle checks that sheet with pdfLaTeX, LuaLaTeX and XeLaTeX.}
+
+\sheet{Commands and numbering}
+\topic{Choose the scope}
+\begin{Code}
+\usepackage[within=section,theme=gray]{jrm-xsim-open}
+\jrmxsimsetup*{marker-gap=1em}
+\end{Code}
+All appearance keys on pages 3 and 4 are available as package options,
+setup keys and local overrides. Separate keys with commas. Enclose a
+value in braces if it contains commas.
+
+\begin{description}
+\item[\texttt{\string\jrmxsimsetup\{keys\}}] Changes defaults in the current
+TeX group. At document level they persist until changed. Enclose the
+setup and its exercises in braces for a temporary change.
+\item[\texttt{\string\jrmxsimsetup*\{keys\}}] Assigns the specified
+defaults globally, even when used inside a group. Other defaults remain
+as they were unless a theme resets the palette.
+\item[\texttt{appearance=\{keys\}}] Applies only to the exercise or
+solution that carries the option. The default is no override.
+Use separate options on both environments if both should change.
+\end{description}
+\begin{Code}
+{\jrmxsimsetup{theme=gray}
+\begin{exercise}[appearance={left-margin=2em,indent-first}]
+Explain the method.
+\end{exercise}
+}
+\end{Code}
+When XSIM renders a body, the style copies the current defaults and then
+applies its appearance list. A deferred solution uses the defaults in
+scope when printed. Put persistent exceptions on the solution itself.
+
+\topic{Set the numbering policy in the preamble}
+Use the package option \texttt{within} or
+\verb|\jrmxsimsetnumbering{value}|. Both set a global policy applied
+at the start of the document. The last preamble setting wins.
+\texttt{within} is independent of the appearance keys.
+\par\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule Value & Effect on XSIM's \texttt{exercise/within}\\\midrule
+\texttt{auto} (default) & Use chapter numbering if the class defines a chapter counter. Otherwise leave XSIM unchanged.\\
+\texttt{none} & Leave any existing XSIM numbering in place. This does not clear an earlier XSIM configuration.\\
+Counter name & Use a defined counter such as \texttt{section} or \texttt{subsection}. A missing counter produces a warning and the setting is ignored.\\
+\bottomrule
+\end{tabularx}\par
+\source{See \texttt{tex/jrm-xsim-open.sty}, public configuration,
+automatic numbering policy and current style resolution.}
+
+\sheet{Layout keys and initial values}
+\topic{Body and marker geometry}
+\small
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Default & Behaviour\\\midrule
+\key{left-margin} & \key{auto} & Compute the body inset or provide an explicit length to replace the sum below.\\
+\key{marker-width} & \key{2.5pt} & Space allocated to the marker in the automatic inset. Stroke width is controlled separately.\\
+\key{marker-gap} & \key{0.8em} & Add space between marker and body in automatic mode.\\
+\key{content-indent} & \key{0pt} & Additional length in automatic mode.\\
+\key{marker-anchor} & \key{text} & Start both rules at the ambient edge (\key{text}) or at the body inset (\key{body}). Both end at the right edge.\\
+\key{marker-height} & \texttt{1.2\string\baselineskip} & Opening marker length. The closing marker rises one quarter of this length.\\
+\key{indent-first} & \key{false} & Set true, or use the bare key, to keep the first paragraph's ordinary indentation.\\
+\bottomrule
+\end{tabularx}\par
+\normalsize
+The automatic inset is \texttt{marker-width + marker-gap + content-indent}.
+The body width is the surrounding \verb|\linewidth| minus the inset.
+For a 3\,pt marker allocation, 7\,pt gap and 2\,pt extra indent the body
+moves 12\,pt. Keep the inset smaller than the available width.
+
+\topic{Heading and page breaks}
+\small
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Default & Behaviour\\\midrule
+\key{title-font} & \texttt{\string\normalfont\string\bfseries} & Font declarations applied to the heading, including any subtitle.\\
+\key{title-rule-thickness} & \key{0.6pt} & Stroke width of both rules and both vertical marks.\\
+\key{title-rule-gap} & \key{0.45ex} & Distance below the title to its rule.\\
+\key{title-after-skip} & \texttt{0.5\string\baselineskip} & Vertical skip after the heading.\\
+\key{rule-thickness} & \key{0.45pt} & Stored only in v0.7. Use \key{title-rule-thickness} for a visible change.\\
+\key{needspace} & \texttt{4\string\baselineskip} & Space requested before the heading using \texttt{\string\Needspace*}. Increase for tall headings.\\
+\bottomrule
+\end{tabularx}\par
+\normalsize
+\topic{First paragraphs}
+With \texttt{indent-first=true}, the first line adds the document's
+\verb|\parindent| to the body inset. A zero paragraph indent has no visible
+effect. Use \verb|\noindent| for an exception. The default flush start uses
+KOMA-Script's \texttt{addmargin}. Both modes narrow nested boxes and lists.
+\source{See the KOMA-Script guide, \texttt{addmargin}, and the
+\href{https://ctan.org/pkg/needspace}{needspace manual}.}
+
+\sheet{Themes and colour values}
+\texttt{theme} accepts \texttt{default}, \texttt{gray}, \texttt{blue}
+and \texttt{warm}. The initial choice is \texttt{default}. An unrecognised
+name also selects that palette. Each selection assigns all eight colours.
+Set a theme first, then override individual colours.
+
+\topic{Which colour changes the drawing?}
+The two \texttt{frame-color} keys below control the visible rules and
+vertical marks. The remaining six are accepted and stored in v0.7.
+The open template leaves the background transparent and uses the current
+text colour for the heading unless \texttt{title-font} changes it.
+\small
+\par\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule Key & Initial value & Used by the open template\\\midrule
+\key{exercise-frame-color} & \key{black!35} & Exercise strokes\\
+\key{solution-frame-color} & \key{blue!45!black} & Solution strokes\\
+\key{exercise-accent-color} & \key{black!65} & Stored only\\
+\key{solution-accent-color} & \key{blue!70!black} & Stored only\\
+\key{exercise-background-color} & \key{black!8} & Stored only\\
+\key{solution-background-color} & \key{blue!12} & Stored only\\
+\key{exercise-rule-color} & \key{black!25} & Stored only\\
+\key{solution-rule-color} & \key{blue!35!black} & Stored only\\
+\bottomrule
+\end{tabularx}\par
+\normalsize
+\topic{Palette values by role}
+The swatches show the actual frame colour. Each entry is an xcolor
+expression. E denotes an exercise and S a solution.
+\newcommand{\palette}[6]{\textcolor{#4}{\rule{1.2em}{1ex}}~#1 & #2 & #3 & #4 & #5 & #6\\}
+\par{\small\ttfamily\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
+\toprule Theme & & Accent & Frame & Background & Rule\\\midrule
+\palette{default}{E}{black!65}{black!35}{black!8}{black!25}
+\palette{default}{S}{blue!70!black}{blue!45!black}{blue!12}{blue!35!black}
+\palette{gray}{E}{black!70}{black!45}{black!10}{black!30}
+\palette{gray}{S}{black!70}{black!45}{black!10}{black!30}
+\palette{blue}{E}{blue!80!black}{blue!55!black}{blue!10}{blue!45!black}
+\palette{blue}{S}{cyan!60!black}{cyan!50!black}{cyan!10}{cyan!45!black}
+\palette{warm}{E}{brown!75!black}{brown!40}{brown!9}{brown!28}
+\palette{warm}{S}{orange!65!black}{orange!45!black}{orange!12}{orange!35!black}
+\bottomrule
+\end{tabular*}\par}
+\topic{Override one role}
+\begin{Code}
+\jrmxsimsetup{theme=gray,solution-frame-color=teal!70!black,
+              title-rule-thickness=0.8pt}
+\end{Code}
+Exercises retain their grey stroke. Solutions use teal. Both use 0.8\,pt lines.
+\source{See \texttt{tex/jrm-xsim-open.sty}, theme assignments and the
+drawing routines for the title ornament and closing rule.}
+
+\sheet{Answer keys and embedded material}
+\topic{Move solutions to the end}
+Place answers after their exercises. Omit the inline
+\verb|\xsimsetup{solution/print=true}| setting from page 1 and add
+\verb|\printsolutions| where the answer key belongs. These are XSIM
+commands. The style selects the \texttt{jrmopen} template for both roles.
+The optional XSIM \texttt{subtitle} property appears after the number
+and is reused in the solution heading.
+
+\topic{Use verbatim material}
+XSIM normally captures bodies as macro arguments. For \texttt{lstlisting},
+\texttt{minted} and related verbatim environments, select XSIM's load-time
+\texttt{use-files} option before the style loads it. The generated body
+files must remain writable and available between passes.
+\begin{Code}
+\documentclass{article}
+\usepackage[use-files]{xsim}
+\usepackage{listings}
+\usepackage[indent-first=true]{jrm-xsim-open}
+\begin{document}
+\begin{exercise}[subtitle={Evaluation}]
+What does the function return for 7?
+\begin{lstlisting}[language=Haskell]
+double x = 2 * x
+\end{lstlisting}
+\end{exercise}
+\begin{solution}
+The result is 14.
+\end{solution}
+\printsolutions
+\end{document}
+\end{Code}
+Keep each closing environment command on its own line. For a breakable
+tcolorbox, load its breakable library and use the default width so that
+the box follows the current body margins.
+
+\topic{References and language}
+The style writes \texttt{ex:} and \texttt{sol:} labels followed by the
+XSIM exercise ID. Its exercise end hook prints a solution page reference
+once the solution label exists. A solution heading links back by page
+number. If a number is missing, check that the corresponding body was
+printed and rerun latexmk. Replacing \texttt{exercise/end-hook} replaces
+the automatic forward reference.
+
+English and Portuguese page phrases are supplied, with English fallback.
+For Brazilian Portuguese load \verb|\usepackage[brazilian]{babel}| before
+the style. The \texttt{appearance} property styles an exercise. The solution
+option of the same name is stored separately as
+\texttt{jrmxsim-solution-appearance}.
+\source{See \href{https://ctan.org/pkg/xsim}{XSIM}, especially package options,
+properties and printing solutions. The \texttt{use-files} switch is defined
+at load time in \texttt{xsim.sty}.}
+\end{document}

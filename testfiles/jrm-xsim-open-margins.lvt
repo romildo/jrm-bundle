@@ -1,0 +1,31 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage[marker-width=3pt,marker-gap=7pt,content-indent=2pt]{jrm-xsim-open}
+\newdimen\outerwidth
+\newcommand{\measurebody}[1]{%
+  \xdef#1{\the\dimexpr\outerwidth-\linewidth\relax}}
+\xsimsetup{solution/print=true}
+\begin{document}
+\outerwidth=\linewidth
+\begin{exercise}
+\measurebody\exerciseoffset
+\begin{tcolorbox}[breakable]
+Exercise box
+\end{tcolorbox}
+\end{exercise}
+\measurebody\afterexercise
+\begin{solution}[appearance={left-margin=24pt,marker-anchor=body}]
+\measurebody\solutionoffset
+\begin{tcolorbox}[breakable]
+Solution box
+\end{tcolorbox}
+\end{solution}
+\measurebody\aftersolution
+\START
+\TYPE{Exercise inset: \exerciseoffset}
+\TYPE{After exercise: \afterexercise}
+\TYPE{Solution inset: \solutionoffset}
+\TYPE{After solution: \aftersolution}
+\END
