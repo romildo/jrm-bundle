@@ -1,0 +1,13 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-listings}
+\begin{document}
+\tcbset{listing engine=minted}
+\let\expectedengine\tcbuselistinglisting
+\tcbset{runstyle}
+\let\runengine\tcbuselistinglisting
+\tcbset{lststyle}
+\START
+\ifx\expectedengine\tcbuselistinglisting\TYPE{Minted source}\fi
+\ifx\runengine\tcbuselistinglisting\else\TYPE{Distinct output engine}\fi
+\END

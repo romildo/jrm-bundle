@@ -39,6 +39,7 @@ compile() {
 for source in examples/*.tex doc/*.tex; do
   case "$source" in
     examples/jrm-setfonts-*) engines=(lualatex xelatex) ;;
+    examples/jrm-diagrams-*|examples/jrm-tables-*|examples/jrm-handouts-*|examples/jrm-listings-*) engines=(lualatex pdf xelatex) ;;
     examples/jrm-mintedbox-*|examples/jrm-linkedlist-*|examples/jrm-trainlist-*) engines=(lualatex pdf xelatex) ;;
     examples/jrm-fcsection-*|examples/jrm-abstract-*|examples/jrm-xsim-*|examples/jrm-titlepage-*) engines=(pdf lualatex xelatex) ;;
     *) engines=(lualatex) ;;

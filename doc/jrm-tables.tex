@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage{xcolor}
+\usepackage{jrm-tables}
+\input{reference.inc}
+\manual{jrm-tables}{1.0}
+\begin{document}
+\sheet{Lists and paragraphs in tables}
+\installinfo\ Use pdfLaTeX, LuaLaTeX or XeLaTeX. The package loads
+\key{array} and \key{enumitem}. It has no package options.
+\topic{A table of test cases}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-tables}
+\begin{document}
+\begin{tabular}{M{3cm}i{7cm}}
+Input & \item A list of integers \item Possibly empty \\
+Output & \item Sum of all elements
+\end{tabular}
+\end{document}
+\end{Code}
+\begin{tabular}{M{3cm}i{7cm}}
+Input & \item A list of integers \item Possibly empty \\
+Output & \item Sum of all elements
+\end{tabular}
+\topic{Choosing a column}
+Each type takes one required width. As with \key{p}, the width excludes
+the padding on either side of the cell.
+
+\key{M{width}} wraps the contents in a top-aligned minipage as wide as
+the cell. Use it for paragraphs, explicit lists and other blocks.
+If you used the minipage column in \key{jrmmisc}, change that
+\key{m} to \key{M}. The standard \key{m} now centres content vertically.
+
+\key{i{width}} opens and closes an itemize list in each cell. Start with
+\key{\item}. The label is an en dash, with \key{nosep} and
+\key{leftmargin=*}. To leave a cell empty, use
+\key{\multicolumn{1}{l}{}} to bypass the list.
+
+\key{P{width}} begins a paragraph column with a negative
+\key{\baselineskip} of vertical space. This compensates for initial
+space in an explicit list. Check the result with your document's list
+settings. For ordinary text use \key{p} to avoid raising the first line.
+\begin{Code}
+\begin{tabular}{lP{7cm}}
+Checks & \begin{itemize}\item Test the empty list.\end{itemize}
+\end{tabular}
+\end{Code}
+\source{Example: examples/jrm-tables-columns.tex. See the array manual
+on column specifiers and the enumitem manual on horizontal spacing.}
+\end{document}

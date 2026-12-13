@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage{xcolor}
+\usepackage{jrm-listings}
+\input{reference.inc}
+\manual{jrm-listings}{1.0}
+\begin{document}
+\sheet{Source code and sample runs}
+\mintinfo\ The package supports pdfLaTeX, LuaLaTeX and XeLaTeX and
+loads iftex, listings, minted and tcolorbox (breakable, skins, listings,
+minted and, under pdfLaTeX, listingsutf8). It takes no package options.
+\topic{Pairing a definition with its output}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-listings}
+\begin{document}
+\begin{lst}[title=Haskell]{haskell}
+dobro x = 2 * x
+\end{lst}
+\begin{runexample}
+ghci> dobro 3
+6
+\end{runexample}
+\end{document}
+\end{Code}
+\begin{lst}[title=Haskell]{haskell}
+dobro x = 2 * x
+\end{lst}
+\begin{runexample}
+ghci> dobro 3
+6
+\end{runexample}
+\topic{Source and output boxes}
+\key{lst} takes optional tcolorbox keys followed by a required Pygments
+language. Use \key{\lstinput[options]{language}{file}} to read a file
+relative to the compilation directory. The file argument takes precedence.
+\begin{Code}
+\lstinput[minted options={linenos,breaklines}]{haskell}{soma.hs}
+\end{Code}
+\key{lststyle} selects minted, a \key{red!5!white} background and
+a \key{red!75!black} frame. It supplies no title.
+\key{runexample} takes optional tcolorbox keys only. Its \key{runstyle}
+uses listings, a \key{yellow!5!white} background, a gray frame and
+the bold Portuguese title shown above. Use \key{title={}} to omit it.
+Both styles set \key{listing only}, \key{parbox=false} and
+\key{bottom=0mm}. User keys follow the defaults. Put each closing
+environment command on its own line.
+\sheet{Inline annotations and file input}
+\topic{Unboxed text}
+\key{lstexample} accepts listings keys directly. Defaults are monospaced
+text, full-flexible columns, line breaking with zero continuation indent
+and vertical bars for LaTeX escapes. For literal bars change the delimiters.
+\begin{Code}
+\begin{lstexample}[escapeinside={(*}{*)}]
+x | y    (*\emph{alternatives}*)
+\end{lstexample}
+\end{Code}
+\begin{lstexample}[escapeinside={(*}{*)}]
+x | y    (*\emph{alternatives}*)
+\end{lstexample}
+With the default delimiters, use a pair of bars to highlight a step.
+\begin{Code}
+\begin{lstexample}
+2 + (3 + |\textbf{0}|)
+\end{lstexample}
+\end{Code}
+\begin{lstexample}
+2 + (3 + |\textbf{0}|)
+\end{lstexample}
+Only use escapes with trusted text. LaTeX executes the material between
+the delimiters.
+\topic{Working from a source file}
+Save the function below as \key{soma.hs} beside your document.
+\begin{Code}
+soma :: [Int] -> Int
+soma []     = 0
+soma (x:xs) = x + soma xs
+\end{Code}
+Use the same preamble as on page one. To show only the two equations,
+pass the line range through the minted options.
+\begin{Code}
+\lstinput[title=Soma,minted options={firstline=2,lastline=3}]
+  {haskell}{soma.hs}
+\end{Code}
+In the repository, run the example from the project root because it
+uses \key{examples/soma.hs}. For a reusable language-specific environment
+see \key{jrm-mintedbox}. For aligned interactive prompts see \key{jrm-ghci}.
+\minthelp
+\source{Example: examples/jrm-listings-program.tex. See the tcolorbox
+manual on listing engines and the listings manual on escaping to LaTeX.}
+\end{document}

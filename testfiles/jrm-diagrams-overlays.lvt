@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-diagrams}
+\begin{document}
+\setbox0=\hbox{\begin{tikzpicture}
+\node (a) {A};
+\path (2,1) [multiple absolute pointers={*[rectangle,draw]{[fill=red]a}{Label}}];
+\node[onslide=<2>{execute at begin node={\gdef\result{visible}}}] {B};
+\end{tikzpicture}}
+\START
+\TYPE{Static overlay: \result}
+\END

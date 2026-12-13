@@ -1,0 +1,43 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-handouts}[2026/12/13 v1.0 Tasks and hints for printed handouts]
+
+\RequirePackage{xcolor}
+\RequirePackage{url}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+% Resolve links at use time so the document controls hyperref options.
+\newcommand{\hrefp}[2]{%
+  \@ifpackageloaded{hyperref}{\href{#1}{#2}}{#2}%
+  \footnote{\url{#1}}}
+
+\providecolor{shadecolor}{rgb}{0.95,0.95,0.95}
+\providecolor{lightgreen}{rgb}{0.8,0.95,0.8}
+
+\tcbset{%
+  taskstyle/.style={%
+    breakable,
+    enhanced,
+    size=small,
+    parbox=false,
+    colback=blue!3!white,
+    colframe=blue!40!white,
+    coltitle=black,
+    fonttitle=\bfseries,
+  }%
+}
+
+\newcommand{\numex}[1]{\textcolor{blue}{(exercício #1)}}
+
+% ----------------------------------------------------------------------
+\newenvironment{tips}{%
+  \par\noindent\textbf{Dicas:}\par
+  \begin{list}{*}{%
+      \setlength{\topsep}{0pt}%
+      \setlength{\itemsep}{0pt}%
+      \setlength{\parsep}{0pt}%
+    }%
+  }{%
+  \end{list}%
+}
+\endinput

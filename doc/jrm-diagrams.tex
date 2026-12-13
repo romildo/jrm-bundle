@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage{xcolor}
+\usepackage{jrm-diagrams}
+\input{reference.inc}
+\manual{jrm-diagrams}{1.0}
+\begin{document}
+\sheet{Automata, parsing and data flow}
+\installinfo\ Use pdfLaTeX, LuaLaTeX or XeLaTeX with TikZ and Forest.
+There are no package options. Apply the styles inside a picture.
+\topic{Recognizing a single character}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-diagrams}
+\begin{document}
+\begin{tikzpicture}[automata]
+  \node[state,initial] (a) {$q_0$};
+  \node[state,accepting,highlight,right=of a] (b) {$q_1$};
+  \path[->] (a) edge node {a} (b);
+\end{tikzpicture}
+\end{document}
+\end{Code}
+\begin{tikzpicture}[automata]
+  \node[state,initial] (a) {$q_0$};
+  \node[state,accepting,highlight,right=of a] (b) {$q_1$};
+  \path[->] (a) edge node {a} (b);
+\end{tikzpicture}
+
+\key{automata} sets a 15\,mm grid, semithick lines, stealth prime arrows,
+1\,pt end shortening, automatic labels and empty initial text.
+States have a thick blue outline, pale blue fill, 4\,pt inner separation
+and zero minimum size. The local \key{highlight} adds blue text and outline.
+\topic{Processing a word}
+\begin{Code}
+\begin{tikzpicture}[jrm diagram]
+  \node[input=2] (w) {2\nodepart{two}3};
+  \node[position] at (w.south) {};
+  \node[process,right=of w] (p) {Lexer};
+  \node[token,right=of p] (t) {NUM\nodepart{two}23};
+  \draw[->] (w) -- (p);
+  \draw[->] (p) -- (t);
+\end{tikzpicture}
+\end{Code}
+\begin{tikzpicture}[jrm diagram]
+  \node[input=2] (w) {2\nodepart{two}3};
+  \node[position] at (w.south) {};
+  \node[process,right=of w] (p) {Lexer};
+  \node[token,right=of p] (t) {NUM\nodepart{two}23};
+  \draw[->] (w) -- (p);
+  \draw[->] (p) -- (t);
+\end{tikzpicture}
+
+\key{jrm diagram} restores the former 15\,pt node distance for this
+picture. \key{input=N} requires a part count and draws horizontal yellow
+cells with large monospaced text. \key{position} marks the current cell
+with a red upward arrow. \key{token} stacks two cyan and yellow parts
+and ignores empty parts.
+
+\key{process} and \key{main process} use the same rounded blue border,
+white-to-yellow shading, 9\,pt padding and 2\,em minimum size.
+\key{data} uses a pale red fill and 8\,pt padding. All three centre text.
+\source{Example: examples/jrm-diagrams-parsing.tex. See the TikZ manual
+on automata, positioning and multipart shapes.}
+\sheet{Annotations and trees}
+\topic{Pointing to several nodes}
+\key{explain} draws a green rounded rectangular callout in small type.
+Use \key{callout absolute pointer={(name)}} for one target.
+For several targets, place a path at the label position and supply
+\key{multiple absolute pointers} with shared options, a list of node
+names and the label text.
+\begin{Code}
+\begin{tikzpicture}
+  \node (a) at (0,0) {2};
+  \node (b) at (3,0) {3};
+  \path (1.5,1) [multiple absolute pointers={
+    [rectangle,fill=green!20]{a,[fill=blue!20]b}{Operands}}];
+\end{tikzpicture}
+\end{Code}
+\begin{tikzpicture}
+  \node (a) at (0,0) {2};
+  \node (b) at (3,0) {3};
+  \path (1.5,1) [multiple absolute pointers={[rectangle,fill=green!20]{a,[fill=blue!20]b}{Operands}}];
+\end{tikzpicture}
+
+Use a base shape with a matching TikZ callout shape, such as
+\key{rectangle}. Prefix a target with bracketed keys to customize its
+pointer. The default draws the shared label again over the callouts.
+Insert a star immediately before the shared opening bracket to omit
+that last node. The helper \key{expand me} forwards a list of TikZ keys.
+\topic{Highlighting a leaf}
+\begin{Code}
+\begin{tikzpicture}[parser tree]
+  \node {+}
+    child {node[every leaf node] {2}}
+    child {node[every leaf node,onslide=<2->{fill=orange}] {3}};
+\end{tikzpicture}
+\end{Code}
+\key{parser tree} draws rounded nodes and parent edges. Apply its
+\key{every leaf node} style explicitly for a thin, pale blue leaf.
+\key{onslide=<spec>{keys}} applies the keys on selected Beamer overlays.
+On ordinary article pages it applies them unconditionally.
+\topic{Forest}
+\begin{Code}
+\begin{forest}
+  sn edges, background tree
+  [+ [2] [3]]
+\end{forest}
+\end{Code}
+\key{sn edges} draws rounded nodes and connects the south anchor of each
+parent to the north anchor of its child. \key{background tree} sets
+text, outline and edge opacity to 0.2. Omit it for a foreground tree.
+\source{Example: examples/jrm-diagrams-overlays.tex. See the TikZ manual
+on callouts, the Forest manual on node anchors and Beamer's overlay specifications.}
+\end{document}

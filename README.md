@@ -1,12 +1,16 @@
 # jrm-bundle
 
-Nine LaTeX packages for teaching materials. Compile examples from the
+Thirteen LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
 `jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
+| [jrm-diagrams](tex/jrm-diagrams.sty) | Automata, parsing and callouts | [Parsing](examples/jrm-diagrams-parsing.tex) · [Overlays](examples/jrm-diagrams-overlays.tex) |
+| [jrm-handouts](tex/jrm-handouts.sty) | Tasks, hints and printed URLs | [Exercises](examples/jrm-handouts-tasks.tex) |
+| [jrm-listings](tex/jrm-listings.sty) | Source code and sample runs | [Haskell](examples/jrm-listings-program.tex) |
+| [jrm-tables](tex/jrm-tables.sty) | Lists and minipages in cells | [Test cases](examples/jrm-tables-columns.tex) |
 | [jrm-setfonts](tex/jrm-setfonts.sty) | Unicode text, code and math font presets | [Catalogue](examples/jrm-setfonts-catalogue.tex) · [Custom preset](examples/jrm-setfonts-custom.tex) |
 | [jrm-fcsection](tex/jrm-fcsection.sty) | Chapter banners and section labels | [Book](examples/jrm-fcsection-book.tex) · [Article](examples/jrm-fcsection-article.tex) |
 | [jrm-linkedlist](tex/jrm-linkedlist.sty) | Values, pointers and the null link | [Successive tails](examples/jrm-linkedlist-tails.tex) |
@@ -25,6 +29,10 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
+| [jrm-diagrams 1.0](doc/jrm-diagrams.tex) | TikZ styles, Forest trees and Beamer overlays |
+| [jrm-handouts 1.0](doc/jrm-handouts.tex) | Task boxes, labels, hints and optional hyperlinks |
+| [jrm-listings 1.0](doc/jrm-listings.tex) | Source files, output boxes and LaTeX escapes |
+| [jrm-tables 1.0](doc/jrm-tables.tex) | Column widths, alignment and list spacing |
 | [jrm-setfonts 0.8](doc/jrm-setfonts.tex) | Built-in families, options, missing fonts and previews |
 | [jrm-fcsection 0.2](doc/jrm-fcsection.tex) | Numbered and starred headings, margin labels, styles and spacing |
 | [jrm-linkedlist 1.1](doc/jrm-linkedlist.tex) | Node labels, grouped values and empty lists |
@@ -36,10 +44,26 @@ initial values, option precedence and troubleshooting.
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the ten PDFs. To build them locally, run `l3build doc` from the repository
+for the fourteen PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Moving from jrmmisc
+
+Replace `\usepackage{jrmmisc}` with the packages your document uses.
+For example, a worksheet with hints and a table of test cases needs only
+`\usepackage{jrm-handouts,jrm-tables}`. The last page of the guide shows all four together.
+
+- **jrm-tables** keeps `P` and `i`. Change the former minipage column from
+  `m` to `M`. Standard `array` tables retain their vertically centred `m`.
+- **jrm-handouts** provides `taskstyle`, `tips`, `\numex` and `\hrefp`.
+  Load hyperref for clickable text. The URL footnote also works without it.
+- **jrm-diagrams** keeps the automata, parser and Forest styles. Select
+  `[jrm diagram]` on pictures that relied on the old 15 pt node distance.
+- **jrm-listings** pairs `lst` or `\lstinput` with `runexample`.
+  Use `lstexample` for unboxed text. The task and listing styles set
+  `parbox=false` locally. Add it explicitly to other boxes that need it.
 
 ## Compare font presets
 
@@ -222,6 +246,10 @@ The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
 The XSIM package requests LaTeX2e 2022-06-01 or newer. The font, heading, title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
 declare no minimum release date. Earlier distributions have not been verified.
 
+- **Diagrams** use TikZ and Forest. The overlay example uses Beamer.
+- **Tables** use array and enumitem.
+- **Handouts** use xcolor, url and tcolorbox. The example adds hyperref.
+- **Source and output** use iftex, listings, minted 3 and tcolorbox. See the helper requirements below.
 - **Font presets** use iftex, fontspec and unicode-math. The examples use geometry and Latin Modern.
 - **Headings** require titlesec with its explicit option, TikZ, tikzpagenodes, xcolor and graphicx. The examples also use Latin Modern, Babel, blindtext, jrm-abstract and hyperref.
 - **List diagrams** require TikZ. The train example also uses geometry.
@@ -236,6 +264,10 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
+latexmk -lualatex examples/jrm-diagrams-parsing.tex
+latexmk -lualatex examples/jrm-handouts-tasks.tex
+latexmk -lualatex examples/jrm-listings-program.tex
+latexmk -lualatex examples/jrm-tables-columns.tex
 latexmk -lualatex examples/jrm-setfonts-catalogue.tex
 latexmk -xelatex examples/jrm-setfonts-custom.tex
 latexmk -lualatex examples/jrm-fcsection-book.tex

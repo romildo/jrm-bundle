@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{jrm-listings}
+\begin{document}
+\section*{Soma de uma lista}
+\begin{lst}[title={Uma definição recursiva}]{haskell}
+soma []     = 0
+soma (x:xs) = x + soma xs
+\end{lst}
+\begin{runexample}
+ghci> soma [2,3,5]
+10
+\end{runexample}
+\begin{lstexample}
+soma [2,3,5] = 2 + (3 + (5 + |\textbf{0}|))
+\end{lstexample}
+\lstinput[title={Programa completo}]{haskell}{examples/soma.hs}
+\end{document}
