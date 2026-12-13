@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{jrm-diagrams}
+\begin{document}
+\section*{Análise de expressões}
+\begin{tikzpicture}[automata]
+  \node[state,initial] (start) {$q_0$};
+  \node[state,accepting,highlight,right=of start] (end) {$q_1$};
+  \path[->] (start) edge node {a} (end);
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}
+  \node[input=3] (word) {2\nodepart{two}+\nodepart{three}3};
+  \node[position] at (word.south) {};
+\end{tikzpicture}
+
+\bigskip
+\begin{tikzpicture}[jrm diagram]
+  \node[data] (source) {\texttt{2+3}};
+  \node[process,right=of source] (lexer) {Léxico};
+  \node[token,right=of lexer] (num) {NUM\nodepart{two}2};
+  \node[main process,right=of num] (parser) {Sintático};
+  \draw[->] (source) -- (lexer);
+  \draw[->] (lexer) -- (num);
+  \draw[->] (num) -- (parser);
+  \node[explain,above=of lexer,callout absolute pointer={(lexer.north)}] {Lê caracteres};
+\end{tikzpicture}
+
+\bigskip
+\begin{forest}
+  sn edges
+  [+ [2] [3]]
+\end{forest}
+\qquad
+\begin{tikzpicture}
+  \node (a) at (0,0) {2};
+  \node (b) at (3,0) {3};
+  \path (1.5,1) [multiple absolute pointers={[rectangle,fill=green!20]{a,b}{Operandos}}];
+\end{tikzpicture}
+\end{document}

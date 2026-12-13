@@ -1,0 +1,9 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-handouts}
+\begin{document}
+\hrefp{https://example.org}{Link}
+\begin{tcolorbox}[taskstyle]\numex{2}\begin{tips}\item Hint\end{tips}\end{tcolorbox}
+\START
+\TYPE{Footnotes without hyperref: \arabic{footnote}}
+\END

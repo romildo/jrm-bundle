@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{jrm-tables}
+\begin{document}
+\section*{Casos de teste}
+\begin{tabular}{m{2cm}M{3.5cm}i{4.5cm}}
+\hline
+\texttt{[]} & Lista vazia & \item Comprimento zero. \item Sem cabeça.\\
+\texttt{[3,5]} & Lista com dois elementos & \item Cabeça igual a 3. \item Cauda igual a \texttt{[5]}.\\
+\hline
+\end{tabular}
+
+\bigskip
+\begin{tabular}{lP{7cm}}
+Verificação & \begin{itemize}\item Compare o resultado com \texttt{length}.\end{itemize}\\
+\end{tabular}
+\end{document}

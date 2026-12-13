@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{xcolor}
+\usepackage{jrm-handouts}
+\input{reference.inc}
+\manual{jrm-handouts}{1.0}
+\begin{document}
+\sheet{Tasks, hints and links for print}
+\installinfo\ Use pdfLaTeX, LuaLaTeX or XeLaTeX. Dependencies are
+xcolor, url and tcolorbox with the skins and breakable libraries.
+The package takes no options. Labels are in Brazilian Portuguese.
+\topic{A short exercise}
+\begin{Code}
+\documentclass{article}
+\usepackage{jrm-handouts}
+\begin{document}
+\begin{tcolorbox}[taskstyle,title=Soma]
+Calcule a soma de uma lista \numex{3}.
+\begin{tips}
+\item Comece pela lista vazia.
+\item Some o primeiro elemento ao resultado da chamada recursiva.
+\end{tips}
+\end{tcolorbox}
+\end{document}
+\end{Code}
+\begin{tcolorbox}[taskstyle,title=Soma]
+Calcule a soma de uma lista \numex{3}.
+\begin{tips}
+\item Comece pela lista vazia.
+\item Some o primeiro elemento ao resultado da chamada recursiva.
+\end{tips}
+\end{tcolorbox}
+\topic{Formatting defaults}
+\key{taskstyle} selects a small, enhanced, breakable tcolorbox with
+\key{parbox=false}, a \key{blue!3!white} background, a
+\key{blue!40!white} frame and a bold black title. Supply the title
+yourself. Later keys override the style. For instance, add
+\key{colframe=teal} after \key{taskstyle}. Unrelated boxes keep their
+own paragraph settings.
+
+\key{\numex{label}} prints a blue parenthesized exercise label. Pass a
+number or a reference. The command leaves counters unchanged.
+The \key{tips} environment prints a bold heading followed by an
+asterisk list with zero top, item and paragraph separation.
+
+The package provides \key{shadecolor} (RGB 0.95, 0.95, 0.95) and
+\key{lightgreen} (0.8, 0.95, 0.8) if those names are still free.
+\topic{Links on paper}
+\key{\hrefp{url}{text}} adds the URL as a footnote. Load hyperref in
+your preamble to make the text clickable as well.
+\begin{Code}
+\hrefp{https://www.haskell.org/}{Haskell}
+\end{Code}
+\source{Example: examples/jrm-handouts-tasks.tex. See the tcolorbox
+manual on breakable boxes and the hyperref manual on links.}
+\end{document}

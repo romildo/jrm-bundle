@@ -1,0 +1,64 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-listings}[2026/12/13 v1.0 Source code and program output]
+
+\RequirePackage{iftex}
+\RequirePackage{listings}
+\RequirePackage{minted}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{breakable,skins,listings,minted}
+\ifPDFTeX
+  \tcbuselibrary{listingsutf8}
+\fi
+
+% Select the engine explicitly, independently of library load order.
+\tcbset{%
+  lststyle/.style={%
+    parbox=false,
+    colback=red!5!white,
+    colframe=red!75!black,
+    listing only,
+    bottom=0mm,
+    listing engine=minted,
+  }%
+}%
+
+\newtcblisting{lst}[2][]{%
+  lststyle,
+  minted language=#2,
+  #1
+}%
+
+\newcommand{\lstinput}[3][]{%
+  \tcbinputlisting{%
+    lststyle,
+    minted language=#2,
+    #1,
+    listing file={#3},
+  }%
+}%
+
+\tcbset{%
+  runstyle/.style={%
+    parbox=false,
+    listing engine=listings,
+    listing only,
+    colback=yellow!5!white,
+    colframe=gray,
+    bottom=0mm,
+    fonttitle=\bfseries,
+    title=Exemplo de execução da aplicação,
+  }%
+}%
+
+\newtcblisting{runexample}[1][]{runstyle,#1}
+
+\lstnewenvironment{lstexample}[1][]{%
+  \lstset{%
+    basicstyle=\ttfamily,
+    breaklines=true,
+    columns=fullflexible,
+    escapeinside = ||,
+    breakindent=0pt,
+    #1%
+  }}{}
+\endinput

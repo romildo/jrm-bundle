@@ -1,0 +1,16 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-tables}[2026/12/13 v1.0 Paragraph and list columns]
+
+\RequirePackage{array}
+\RequirePackage{enumitem}
+
+% Keep array's vertically centred m column available.
+\newcolumntype{P}[1]{>{\endgraf\vspace*{-\baselineskip}}p{#1}}
+\newcolumntype{M}[1]{>{\begin{minipage}[t]{\linewidth}}p{#1}<{\end{minipage}}}
+\newcolumntype{i}[1]{%
+  >{\@minipagetrue
+    \begin{itemize}[label={--},nosep,leftmargin=*]}%
+  p{#1}%
+  <{\end{itemize}}%
+}
+\endinput

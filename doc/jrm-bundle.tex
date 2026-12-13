@@ -7,6 +7,7 @@
 \usepackage{jrm-mintedbox}
 \usepackage{jrm-ghci}
 \usepackage{jrm-fcsection}
+\usepackage{jrm-diagrams,jrm-handouts,jrm-tables,jrm-listings}
 \DeclareMintedBox{haskell}[bgcolor=blue!3]
 \xsimsetup{solution/print=true}
 \setlength{\parindent}{0pt}
@@ -81,6 +82,7 @@ available to Pygments. This preamble gives Haskell listings a pale blue
 background.
 \begin{verbatim}
 \usepackage{jrm-mintedbox}
+\usepackage{jrm-diagrams,jrm-handouts,jrm-tables,jrm-listings}
 \DeclareMintedBox{haskell}[bgcolor=blue!3]
 \end{verbatim}
 \topic{Show a block}
@@ -367,4 +369,60 @@ request Libertinus Serif, Sans and Mono. This leaves the math font
 unchanged. If installed, add
 \verb|\setfonts[math=Libertinus Math]| to the preamble.
 \examplefile{jrm-setfonts-catalogue}
+
+\clearpage
+\chapterhead{From jrmmisc to four packages}{A worksheet on addition}
+Choose the packages your lesson needs. For example, a table of test cases
+needs only \verb|jrm-tables|. This page combines all four.
+\begin{verbatim}
+\usepackage{jrm-diagrams,jrm-handouts,jrm-tables,jrm-listings}
+\end{verbatim}
+\topic{Ask a question}
+\begin{verbatim}
+\begin{tcolorbox}[taskstyle,title=Soma]
+Calcule a soma dos elementos de uma lista \numex{1}.
+\begin{tips}\item Quanto vale a soma da lista vazia?\end{tips}
+\end{tcolorbox}
+\end{verbatim}
+\begin{tcolorbox}[taskstyle,title=Soma]
+Calcule a soma dos elementos de uma lista \numex{1}.
+\begin{tips}\item Quanto vale a soma da lista vazia?\end{tips}
+\end{tcolorbox}
+\topic{Trace a test case}
+\begin{verbatim}
+\begin{tikzpicture}[jrm diagram]
+  \node[data] (xs) {2, 3};
+  \node[process,right=of xs] (f) {soma};
+  \draw[->] (xs) -- (f);
+\end{tikzpicture}
+\quad
+\begin{tabular}{M{2cm}i{5cm}}
+Resultado & \item 5 \item Inteiro
+\end{tabular}
+\end{verbatim}
+\begin{tikzpicture}[jrm diagram]
+  \node[data] (xs) {2, 3};
+  \node[process,right=of xs] (f) {soma};
+  \draw[->] (xs) -- (f);
+\end{tikzpicture}
+\quad
+\begin{tabular}{M{2cm}i{5cm}}
+Resultado & \item 5 \item Inteiro
+\end{tabular}
+
+Use capital \verb|M| for the old minipage column. Lowercase \verb|m|
+keeps its standard array meaning. Select \verb|jrm diagram| for the former
+15\,pt spacing. The box styles now set \verb|parbox=false| locally.
+\topic{Check the answer}
+\begin{verbatim}
+\begin{runexample}
+ghci> soma [2,3]
+5
+\end{runexample}
+\end{verbatim}
+\begin{runexample}
+ghci> soma [2,3]
+5
+\end{runexample}
+\examplefile{jrm-listings-program}
 \end{document}

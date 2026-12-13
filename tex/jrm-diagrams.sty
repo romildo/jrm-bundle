@@ -1,0 +1,120 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jrm-diagrams}[2026/12/13 v1.0 TikZ and Forest styles for computer science]
+
+\RequirePackage{tikz}
+\usetikzlibrary{automata,trees,positioning,arrows,shapes,shapes.arrows,
+  shapes.symbols,shapes.callouts,shapes.multipart,chains,backgrounds,fit}
+\RequirePackage{forest}
+
+% Keep the old diagram spacing opt-in for unrelated TikZ pictures.
+\tikzset{jrm diagram/.style={node distance=15pt}}
+\tikzset{
+  automata/.style={
+    shorten >=1pt,
+    node distance=15mm,
+    on grid,
+    semithick,
+    >=stealth',
+    auto,
+    initial text=,
+    every state/.style={draw=blue!50,very thick,fill=blue!20,inner sep=4pt,minimum size=0pt},
+    highlight/.style={draw=blue, text=blue, very thick,},
+  },
+  input/.style={
+    rectangle split,
+    rectangle split horizontal,
+    rectangle split parts=#1,
+    rectangle split part fill={yellow!20},
+    draw, anchor=center,
+    font=\Large\ttfamily,
+  },
+  position/.style={
+    single arrow,
+    single arrow head extend=1mm,
+    minimum height=5mm,
+    rotate=90,
+    anchor=east,
+    fill={red!30},
+    draw,
+    font=\small,
+  },
+  process/.style={
+    rectangle,
+    rounded corners,
+    draw=blue!75,
+    top color=white,
+    bottom color=yellow!50,
+    very thick,
+    inner sep=9pt,
+    minimum size=2em,
+    align=center,
+  },
+  main process/.style={
+    process,
+    top color=white,
+    bottom color=yellow!50,
+  },
+  data/.style={
+    rounded corners,
+    fill=red!20,
+    very thick,
+    inner sep=8pt,
+    align=center,
+  },
+  explain/.style={
+    rectangle callout, rounded corners=3pt,
+    draw=green!50,
+    fill=green!20,
+    thin,
+    font=\small,
+  },
+  parser tree/.style={
+    every node/.style={draw,rounded corners},
+    every leaf node/.style={fill=blue!10,rounded corners,very thin},
+    edge from parent/.style={draw},
+  },
+  token/.style={
+    rectangle split,
+    rectangle split parts=2,
+    rectangle split part fill={cyan!20,yellow!50},
+    rectangle split ignore empty parts,
+    draw,
+  },
+}
+
+% On static pages show the annotated version.
+\tikzset{onslide/.code args={<#1>#2}{%
+  \@ifundefined{only}{\pgfkeysalso{#2}}{\only<#1>{\pgfkeysalso{#2}}}%
+}}
+
+% Each target is a named coordinate, optionally prefixed with [options].
+\def\jrmdiag@target{\@ifnextchar[{\jrmdiag@read}{\jrmdiag@read[]}}
+\def\jrmdiag@read[#1]#2\jrmdiag@stop{%
+  \def\jrmdiag@options{#1}%
+  \def\jrmdiag@point{#2}}
+\tikzset{
+  expand me/.style={#1},
+  multiple absolute pointers/.style args={#1[#2]#3#4}{
+    insert path={
+      \foreach \jrmdiag@item in {#3} {
+        \pgfextra
+          \expandafter\jrmdiag@target\jrmdiag@item\jrmdiag@stop
+        \endpgfextra
+        node[#2,shape/.expanded=\tikz@shape\space callout,
+          expand me/.expanded=\jrmdiag@options,
+          callout absolute pointer={(\jrmdiag@point)}] {#4}
+      }
+      \pgfextra
+        \if\relax\detokenize{#1}\relax
+          \pgfkeysalso{insert path={node[#2] {#4}}}
+        \fi
+      \endpgfextra
+    }
+  }
+}
+
+\forestset{
+  sn edges/.style={for tree={rounded corners,draw,parent anchor=south,child anchor=north}},
+  background tree/.style={for tree={text opacity=0.2,draw opacity=0.2,edge={draw opacity=0.2}}}
+}
+\endinput

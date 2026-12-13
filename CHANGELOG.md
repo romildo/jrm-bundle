@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Split the remaining jrmmisc tools into jrm-diagrams, jrm-handouts,
+  jrm-listings and jrm-tables 1.0. The minipage column is now M so
+  array retains m. Diagram spacing and box paragraph settings are local.
+  Added a migration guide, four manuals and five examples.
+- Made jrm-mintedbox select minted explicitly when other packages also
+  load the tcolorbox listings library.
+
 - Added jrm-setfonts 0.8 for LuaLaTeX and XeLaTeX. The catalogue shows
   unavailable fonts and preserves the active preset after each preview.
   Custom presets can be redefined without duplicating catalogue entries.

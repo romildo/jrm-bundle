@@ -1,0 +1,17 @@
+\documentclass{beamer}
+\usepackage{jrm-diagrams}
+\begin{document}
+\begin{frame}{Árvore de análise}
+\centering
+\begin{tikzpicture}[parser tree]
+  \node {+}
+    child {node[every leaf node] {2}}
+    child {node[every leaf node,onslide=<2->{fill=orange}] {3}};
+\end{tikzpicture}
+\qquad
+\begin{forest}
+  sn edges, background tree
+  [+ [2] [3]]
+\end{forest}
+\end{frame}
+\end{document}

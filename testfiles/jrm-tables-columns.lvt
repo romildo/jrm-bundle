@@ -1,0 +1,8 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-tables}
+\begin{document}
+\setbox0=\hbox{\begin{tabular}{m{1cm}M{1cm}i{1cm}P{1cm}}a&b&\item c&\begin{itemize}\item d\end{itemize}\\\end{tabular}}
+\START
+\ifdim\wd0=\dimexpr1cm*4+8\tabcolsep\relax\TYPE{Column widths preserved}\fi
+\END
