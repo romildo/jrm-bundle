@@ -1,12 +1,13 @@
 # jrm-bundle
 
-Eight LaTeX packages for teaching materials. Compile examples from the
+Nine LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
 `jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
+| [jrm-setfonts](tex/jrm-setfonts.sty) | Unicode text, code and math font presets | [Catalogue](examples/jrm-setfonts-catalogue.tex) · [Custom preset](examples/jrm-setfonts-custom.tex) |
 | [jrm-fcsection](tex/jrm-fcsection.sty) | Chapter banners and section labels | [Book](examples/jrm-fcsection-book.tex) · [Article](examples/jrm-fcsection-article.tex) |
 | [jrm-linkedlist](tex/jrm-linkedlist.sty) | Values, pointers and the null link | [Successive tails](examples/jrm-linkedlist-tails.tex) |
 | [jrm-trainlist](tex/jrm-trainlist.sty) | Haskell list patterns as trains | [Counting wagons](examples/jrm-trainlist-patterns.tex) |
@@ -24,6 +25,7 @@ initial values, option precedence and troubleshooting.
 
 | Manual source | What to look up |
 | --- | --- |
+| [jrm-setfonts 0.8](doc/jrm-setfonts.tex) | Built-in families, options, missing fonts and previews |
 | [jrm-fcsection 0.2](doc/jrm-fcsection.tex) | Numbered and starred headings, margin labels, styles and spacing |
 | [jrm-linkedlist 1.1](doc/jrm-linkedlist.tex) | Node labels, grouped values and empty lists |
 | [jrm-trainlist 1.1](doc/jrm-trainlist.tex) | Wagon counts, shifts, scaling and colours |
@@ -34,10 +36,29 @@ initial values, option precedence and troubleshooting.
 | [jrm-ghci 1.2](doc/jrm-ghci.tex) | Prompts, continuation lines, delimiters, colour scope and transcript defaults |
 
 Download the **manuals** artifact from a successful [LaTeX checks run](https://github.com/romildo/jrm-bundle/actions/workflows/ci.yml)
-for the nine PDFs. To build them locally, run `l3build doc` from the repository
+for the ten PDFs. To build them locally, run `l3build doc` from the repository
 root. For one manual, run `latexmk -lualatex doc/jrm-ghci.tex`, substituting
 the filename you want. Keep [reference.inc](doc/reference.inc) alongside
 the manual sources. It supplies the shared page layout and build notes.
+
+## Compare font presets
+
+Use LuaLaTeX or XeLaTeX. Load `jrm-setfonts` and select a built-in
+preset as a package option, or define your own in the preamble.
+
+```latex
+\usepackage{jrm-setfonts}
+\definefontpreset{lecture}{
+  main=Latin Modern Roman, sans=Latin Modern Sans,
+  mono=Latin Modern Mono, mono-options={Scale=0.95},
+  math=Latin Modern Math
+}
+\setfontpreset{lecture}
+```
+
+Put `\showallfontpresets` in the document to compare the available
+families. Missing fonts leave their roles unchanged. The catalogue lists
+unavailable families for each preview. No font files are bundled.
 
 ## Style chapters and sections
 
@@ -198,9 +219,10 @@ commands and indentation.
 ## Build the examples
 
 The reference environment is TeX Live 2026 with LuaLaTeX and latexmk.
-The XSIM package requests LaTeX2e 2022-06-01 or newer. The heading, title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
+The XSIM package requests LaTeX2e 2022-06-01 or newer. The font, heading, title page and linked list packages require LaTeX2e 2020-10-01 or newer. The remaining packages
 declare no minimum release date. Earlier distributions have not been verified.
 
+- **Font presets** use iftex, fontspec and unicode-math. The examples use geometry and Latin Modern.
 - **Headings** require titlesec with its explicit option, TikZ, tikzpagenodes, xcolor and graphicx. The examples also use Latin Modern, Babel, blindtext, jrm-abstract and hyperref.
 - **List diagrams** require TikZ. The train example also uses geometry.
 - **Abstracts** use only LaTeX. The bilingual example requires English and Brazilian Portuguese Babel support.
@@ -214,6 +236,8 @@ declare no minimum release date. Earlier distributions have not been verified.
   The GHCi example also uses Latin Modern.
 
 ```sh
+latexmk -lualatex examples/jrm-setfonts-catalogue.tex
+latexmk -xelatex examples/jrm-setfonts-custom.tex
 latexmk -lualatex examples/jrm-fcsection-book.tex
 latexmk -lualatex examples/jrm-fcsection-article.tex
 latexmk -lualatex examples/jrm-linkedlist-tails.tex

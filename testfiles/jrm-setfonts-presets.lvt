@@ -1,0 +1,36 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage[quiet,none]{jrm-setfonts}
+\edef\initialfamily{\rmdefault}
+\definefontpreset{demo}{main=Latin Modern Sans}
+\definefontpreset{demo}{main=Latin Modern Roman,main-options={Scale=1.1,Ligatures=TeX},
+  math=Latin Modern Math,math-options={Scale=1.1}}
+\setfontpreset{demo}
+\begin{document}
+\edef\selected{\rmdefault}
+\setbox0=\hbox{$x$}
+\edef\beforemath{\fontname\textfont2}
+\setfonts[main=Latin Modern Sans]
+\edef\other{\rmdefault}
+\restorefontpreset
+\edef\restored{\rmdefault}
+\showfontpreset{none}[Test \(x\)]
+\edef\afterpreview{\rmdefault}
+\setbox0=\hbox{$x$}
+\edef\aftermath{\fontname\textfont2}
+\setfonts[main=JRM Deliberately Absent Font 998]
+\edef\afterabsent{\rmdefault}
+\edef\active{\currentfontpreset}
+\setfontpreset{none}
+\edef\resetfamily{\rmdefault}
+\START
+\TYPE{Direct change: \ifx\selected\other no\else yes\fi}
+\TYPE{Restored: \ifx\selected\restored yes\else no\fi}
+\TYPE{After preview: \active, \ifx\selected\afterpreview same\else changed\fi}
+\TYPE{Math preserved: \ifx\beforemath\aftermath yes\else no\fi}
+\TYPE{Missing skipped: \ifx\selected\afterabsent yes\else no\fi}
+\TYPE{Reset: \currentfontpreset, \ifx\initialfamily\resetfamily same\else changed\fi}
+\ExplSyntaxOn
+\TYPE{Unique~presets:~\seq_count:N \l__jrmfonts_names_seq}
+\ExplSyntaxOff
+\END

@@ -1,0 +1,275 @@
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{jrm-setfonts}[2026/12/12 v0.8 Unicode font presets]
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{jrm-setfonts}{Use LuaLaTeX or XeLaTeX}{This package requires Unicode fonts.}
+  \expandafter\endinput
+\fi
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\DeclareMathVersion{jrmfontsample}
+
+\ExplSyntaxOn
+\bool_new:N \l__jrmfonts_quiet_bool
+\bool_new:N \l__jrmfonts_preview_bool
+\prop_new:N \l__jrmfonts_presets_prop
+\seq_new:N \l__jrmfonts_names_seq
+\seq_new:N \l__jrmfonts_missing_seq
+\tl_new:N \l__jrmfonts_keys_tl
+\tl_new:N \l__jrmfonts_option_tl
+\cs_new:Npn \currentfontpreset {none}
+\cs_new_eq:NN \__jrmfonts_rm: \rmdefault
+\cs_new_eq:NN \__jrmfonts_sf: \sfdefault
+\cs_new_eq:NN \__jrmfonts_tt: \ttdefault
+
+\clist_map_inline:nn {main,sans,mono,math}
+  {
+    \keys_define:nn {jrm-setfonts}
+      {
+        #1 .tl_set:c = l__jrmfonts_#1_tl,
+        #1-options .tl_set:c = l__jrmfonts_#1_options_tl,
+      }
+  }
+
+% Pass the actual option list to fontspec, including protected commas.
+\cs_new_protected:Npn \__jrmfonts_apply:Nnn #1#2#3
+  {
+    \tl_if_blank:nF {#2}
+      {
+        \IfFontExistsTF{#2}
+          { #1[#3]{#2} }
+          {
+            \seq_put_right:Nn \l__jrmfonts_missing_seq {#2}
+            \bool_if:NF \l__jrmfonts_quiet_bool
+              { \PackageWarning{jrm-setfonts}{Font~'#2'~not~found.~Keeping~current~font} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__jrmfonts_apply:Nnn { NVV }
+
+% A preview must not replace the normal unicode-math symbol fonts.
+\cs_new_protected:Npn \__jrmfonts_math:w [#1]#2
+  {
+    \bool_if:NTF \l__jrmfonts_preview_bool
+      {
+        \setmathfont[#1,version=jrmfontsample]{#2}
+        \mathversion{jrmfontsample}
+      }
+      { \setmathfont[#1]{#2} }
+  }
+\NewDocumentCommand \setfonts { O{} }
+  {
+    \seq_clear:N \l__jrmfonts_missing_seq
+    \keys_set:nn {jrm-setfonts}
+      { main=,sans=,mono=,math=,main-options=,sans-options=,mono-options=,math-options=,#1 }
+    \__jrmfonts_apply:NVV \setmainfont \l__jrmfonts_main_tl \l__jrmfonts_main_options_tl
+    \__jrmfonts_apply:NVV \setsansfont \l__jrmfonts_sans_tl \l__jrmfonts_sans_options_tl
+    \__jrmfonts_apply:NVV \setmonofont \l__jrmfonts_mono_tl \l__jrmfonts_mono_options_tl
+    \__jrmfonts_apply:NVV \__jrmfonts_math:w \l__jrmfonts_math_tl \l__jrmfonts_math_options_tl
+  }
+
+\NewDocumentCommand \definefontpreset { m m }
+  {
+    \prop_if_in:NnF \l__jrmfonts_presets_prop {#1}
+      { \seq_put_right:Nn \l__jrmfonts_names_seq {#1} }
+    \prop_put:Nnn \l__jrmfonts_presets_prop {#1} {#2}
+  }
+\cs_new_protected:Npn \__jrmfonts_select:n #1
+  {
+    \prop_get:NnNTF \l__jrmfonts_presets_prop {#1} \l__jrmfonts_keys_tl
+      {
+        \str_if_eq:nnT {#1}{none}
+          {
+            \cs_set_eq:NN \rmdefault \__jrmfonts_rm:
+            \cs_set_eq:NN \sfdefault \__jrmfonts_sf:
+            \cs_set_eq:NN \ttdefault \__jrmfonts_tt:
+            \normalfont
+          }
+        \exp_args:NV \__jrmfonts_set:n \l__jrmfonts_keys_tl
+        \cs_set:Npn \currentfontpreset {#1}
+      }
+      { \PackageError{jrm-setfonts}{Unknown~font~preset~'#1'}{Check~the~case~of~the~name.} }
+  }
+\cs_new_protected:Npn \__jrmfonts_set:n #1 { \setfonts[#1] }
+\NewDocumentCommand \setfontpreset { m }
+  { \exp_args:Nx \__jrmfonts_select:n {#1} }
+\NewDocumentCommand \restorefontpreset {} { \setfontpreset{\currentfontpreset} }
+\NewDocumentCommand \listfontpresets {}
+  { \PackageInfo{jrm-setfonts}{Available~presets:~\seq_use:Nn \l__jrmfonts_names_seq {,~}} }
+
+\cs_new_protected:Npn \__jrmfonts_column:nnn #1#2#3
+  {
+    \begin{minipage}[t]{.315\linewidth}
+      \raggedright\small #1
+      \textbf{#2}\par\smallskip
+      #3\par
+    \end{minipage}
+  }
+\NewDocumentCommand \showfontpreset { m +O{\sampletext} }
+  {
+    \par\addvspace{\bigskipamount}
+    \noindent\begin{minipage}{\linewidth}
+      \bool_set_true:N \l__jrmfonts_preview_bool
+      \tl_if_blank:nF {#1} { \setfontpreset{#1} }
+      \normalfont
+      \textbf{Font~preset:}~\texttt{\currentfontpreset}\par\smallskip
+      \hrule\medskip
+      \__jrmfonts_column:nnn {\rmfamily}{Serif}{#2}\hfill
+      \__jrmfonts_column:nnn {\sffamily}{Sans}{#2}\hfill
+      \__jrmfonts_column:nnn {\ttfamily}{Mono}{#2}\par\medskip
+      \begingroup
+        \scriptsize\raggedright
+        \hbox_set:Nn \l_tmpa_box {$x$}
+        \textbf{Families:}~\rmdefault,~\sfdefault,~\ttdefault\par
+        % Strip engine-specific feature strings from the math font name.
+        \tl_set:Nx \l_tmpa_tl { \fontname\textfont2 }
+        \regex_replace_once:nnN { \A "? (name:)? } {} \l_tmpa_tl
+        \regex_replace_once:nnN { (/OT)? : .* \Z } {} \l_tmpa_tl
+        \textbf{Math:}~\tl_use:N \l_tmpa_tl\par
+        \seq_if_empty:NF \l__jrmfonts_missing_seq
+          { \textbf{Unavailable:}~\seq_use:Nn \l__jrmfonts_missing_seq {,~}\par }
+      \endgroup
+    \end{minipage}\par\addvspace{\bigskipamount}
+  }
+\NewDocumentCommand \showallfontpresets { +O{\sampletext} }
+  { \seq_map_inline:Nn \l__jrmfonts_names_seq { \showfontpreset{##1}[#1] } }
+
+\DeclareOption{quiet}{\bool_set_true:N \l__jrmfonts_quiet_bool}
+\DeclareOption*{
+  \exp_args:NNV \prop_if_in:NnTF \l__jrmfonts_presets_prop \CurrentOption
+    { \tl_set:Nx \l__jrmfonts_option_tl {\CurrentOption} }
+    { \PackageError{jrm-setfonts}{Unknown~preset~'\CurrentOption'}{Use~a~built-in~name.} }
+}
+\cs_new_protected:Npn \jrmfonts@process
+  {
+    \ProcessOptions*\relax
+    \tl_if_empty:NF \l__jrmfonts_option_tl
+      { \exp_args:NV \__jrmfonts_select:n \l__jrmfonts_option_tl }
+  }
+\ExplSyntaxOff
+% Default sample text
+\newcommand{\sampletext}{%
+  The \emph{Quick Brown Fox} jumps over the \textbf{lazy dog}.
+  It writes \texttt{int x = 42;} and proves $E = mc^2$.
+}
+
+\newcommand{\sampletextalt}{%
+  The \emph{Quick Brown Fox} jumps over the \textbf{lazy dog} while
+  contemplating the \textit{meaning of life}.
+
+  \emph{However}, one must consider that \texttt{code snippets} like
+  \texttt{int x = 42;} require careful attention to detail.  The café served
+  \textit{delicious crème brûlée} to its naïve patrons, creating a wonderful
+  \textbf{\textit{atmosphere}}.  Finally, distinguishing between
+  \texttt{0Oo} and \texttt{1Il} is \emph{crucial} for programming and
+  document clarity.
+
+  In mathematics, we know that $E = mc^2$ and
+  $\sum_{i=1}^n i = \frac{n(n+1)}{2}$ are fundamental formulas.
+
+  \[ \sum_{i=1}^n i = \frac{n(n+1)}{2} \]
+}
+
+% ---------------------------
+% Preset collection
+% ---------------------------
+\definefontpreset{none}{math=Latin Modern Math}
+
+% Modern/tech (clean, modern, free, good Unicode coverage)
+\definefontpreset{texgyre}{%
+  main = TeX Gyre Termes,
+  sans = TeX Gyre Heros,
+  mono = TeX Gyre Cursor,
+  math = TeX Gyre Termes Math
+}
+
+% Libertinus: professional, academic/textbook, excellent readability
+\definefontpreset{libertinus}{%
+  main = Libertinus Serif,
+  sans = Libertinus Sans,
+  mono = Libertinus Mono
+}
+
+% Linux Libertine style (classic free fonts, tech style)
+\definefontpreset{linuxlibertine}{%
+  main = Linux Libertine O,
+  sans = Linux Biolinum O,
+  mono = DejaVu Sans Mono
+}
+
+% Microsoft fonts (if available on system)
+\definefontpreset{microsoft}{%
+  main = Georgia,
+  sans = Arial,
+  mono = Consolas
+}
+
+% Apple fonts (if available on system)
+\definefontpreset{apple}{%
+  main = Palatino,
+  sans = Helvetica Neue,
+  mono = Menlo
+}
+
+% Charis SIL + Open Sans + Fira Code (good for programming books)
+\definefontpreset{charis}{%
+  main = Charis SIL,
+  sans = Open Sans,
+  mono = Fira Code
+}
+
+% Source Serif + Source Sans + Fira Code (modern Adobe open fonts)
+\definefontpreset{SourceserifFira}{%
+  main = Source Serif 4,
+  sans = Source Sans 3,
+  mono = Fira Code,
+  mono-options = {Scale=MatchLowercase},
+  math = STIX Two Math
+}
+% Source Serif + Source Sans + Fira Code (modern Adobe open fonts)
+\definefontpreset{SourceserifJetbrains}{%
+  main = Source Serif 4,
+  sans = Source Sans 3,
+  mono = JetBrains Mono,
+  mono-options = {Scale=MatchLowercase,Contextuals=NoAlternate},
+  math = STIX Two Math
+}
+
+% Literata + Inter + Cascadia Code (modern/reading style)
+\definefontpreset{literata}{%
+  main = Literata,
+  sans = Inter,
+  mono = Cascadia Code
+}
+
+% IBM Plex family
+\definefontpreset{ibmplex}{%
+  main = IBM Plex Serif,
+  sans = IBM Plex Sans,
+  mono = IBM Plex Mono
+}
+
+% Kurier/Iwona (Polish TeX Gyre-style pairing)
+\definefontpreset{kurier}{%
+  main = Kurier,
+  sans = Iwona,
+  mono = Iwona
+}
+
+% DejaVu family (wide Unicode coverage, robust)
+\definefontpreset{dejavu}{%
+  main = DejaVu Serif,
+  sans = DejaVu Sans,
+  mono = DejaVu Sans Mono
+}
+
+% Classic Source family (older names)
+\definefontpreset{sourcepro}{%
+  main = Source Serif Pro,
+  sans = Source Sans Pro,
+  mono = Source Code Pro
+}
+
+% ---------------------------
+\jrmfonts@process
+\endinput

@@ -334,4 +334,37 @@ Set \verb|labelinmargin=false| to put the number back inside the line.
 Run latexmk until the page coordinates and references settle.
 The article example shows how to change the palette with TikZ.
 \examplefile{jrm-fcsection-book}
+\newpage
+\chapterhead{jrm-setfonts}{Choose fonts for prose and code}
+Use LuaLaTeX or XeLaTeX. This example defines a preset, selects it
+and compares it with the default families. The preview returns to
+the selected fonts when it ends.
+\begin{verbatim}
+\documentclass{article}
+\usepackage{jrm-setfonts}
+\definefontpreset{lecture}{
+  main=Latin Modern Roman,
+  sans=Latin Modern Sans,
+  mono=Latin Modern Mono,
+  mono-options={Scale=0.95,Ligatures=NoCommon},
+  math=Latin Modern Math
+}
+\setfontpreset{lecture}
+\begin{document}
+\section*{Functions}
+Compare \texttt{1Il} with \texttt{0Oo}.
+\showfontpreset{none}[A short formula \(f(x)=x+1\).]
+\showfontpreset{lecture}[A short formula \(f(x)=x+1\).]
+\end{document}
+\end{verbatim}
+\topic{Compare installed fonts}
+Use \verb|\listfontpresets| for a list in the log and
+\verb|\showallfontpresets| for a printed catalogue. Check each
+sample for unavailable families. Those roles keep their existing fonts.
+\topic{Use a built-in preset}
+For example, load \verb|\usepackage[libertinus]{jrm-setfonts}| to
+request Libertinus Serif, Sans and Mono. This leaves the math font
+unchanged. If installed, add
+\verb|\setfonts[math=Libertinus Math]| to the preamble.
+\examplefile{jrm-setfonts-catalogue}
 \end{document}
