@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper,brazil]{article}
+\usepackage{jrm-lista}
+\title{Lista de exercícios 01}
+\author{Introdução à programação}
+\date{}
+\setjrmcourse{Programação em C}
+\setjrmdocumentlabel{Lista 01}
+\ifdefined\JRMIncludeSolutions
+  \toggletrue{showsolutions}
+\fi
+
+\begin{document}
+\maketitle
+\begin{listanote}
+\begin{itemize}
+  \item Compile o programa antes de entregar.
+  \item Confira a saída com o exemplo.
+\end{itemize}
+\end{listanote}
+\section*{Exercícios}
+\begin{exercise}[subtitle={Dobro de um inteiro}]
+Leia um inteiro e mostre o dobro.
+\begin{runexample}
+Entrada: 7
+Saída: 14
+\end{runexample}
+\begin{tip}
+Use \cinline|%d| para ler um inteiro.
+\end{tip}
+\end{exercise}
+\begin{solution}
+\begin{ccode}
+#include <stdio.h>
+int main(void) {
+    int n;
+    if (scanf("%d", &n) != 1) return 1;
+    printf("%d\n", 2 * n);
+    return 0;
+}
+\end{ccode}
+\end{solution}
+\printlistsolutions
+\end{document}

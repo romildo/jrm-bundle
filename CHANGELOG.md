@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added jrm-lista for Brazilian Portuguese exercise sheets with C code,
+  sample runs and optional answer keys.
+
 - Split the remaining jrmmisc tools into jrm-diagrams, jrm-handouts,
   jrm-listings and jrm-tables 1.0. The minipage column is now M so
   array retains m. Diagram spacing and box paragraph settings are local.
