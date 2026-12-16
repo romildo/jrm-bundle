@@ -1,14 +1,16 @@
 # jrm-bundle
 
-Thirteen LaTeX packages for teaching materials. Compile examples from the
+Fourteen LaTeX packages for teaching materials. Compile examples from the
 repository root or copy the relevant files from [tex/](tex/) beside your
 document. For `jrm-xsim`, include the main `.sty` file and all four
-`jrm-xsim-*.code.tex` files. Each other package needs its own `.sty` file.
+`jrm-xsim-*.code.tex` files. For `jrm-lista`, copy those five files and
+`jrm-lista.sty`.
 
 | Package | Use it for | Example |
 | --- | --- | --- |
 | [jrm-diagrams](tex/jrm-diagrams.sty) | Automata, parsing and callouts | [Parsing](examples/jrm-diagrams-parsing.tex) · [Overlays](examples/jrm-diagrams-overlays.tex) |
 | [jrm-handouts](tex/jrm-handouts.sty) | Tasks, hints and printed URLs | [Exercises](examples/jrm-handouts-tasks.tex) |
+| [jrm-lista](tex/jrm-lista.sty) | Brazilian Portuguese C worksheets with optional answer keys | [Worksheet](examples/jrm-lista.tex) |
 | [jrm-listings](tex/jrm-listings.sty) | Source code and sample runs | [Haskell](examples/jrm-listings-program.tex) |
 | [jrm-tables](tex/jrm-tables.sty) | Lists and minipages in cells | [Test cases](examples/jrm-tables-columns.tex) |
 | [jrm-setfonts](tex/jrm-setfonts.sty) | Unicode text, code and math font presets | [Catalogue](examples/jrm-setfonts-catalogue.tex) · [Custom preset](examples/jrm-setfonts-custom.tex) |
@@ -163,6 +165,32 @@ Use `open` for rules and markers or `theorem` for a standalone heading
 when an inner code box needs to split across pages. The `boxed` frame
 can split around ordinary text, but a nested box stays together.
 The `paragraph` layout uses the document class's paragraph heading.
+
+## Prepare a Brazilian Portuguese worksheet
+
+Use [jrm-lista.tex](examples/jrm-lista.tex) with the article class and
+LaTeX 2022-06 or later. The package sets the A4 layout, loads Brazilian
+Portuguese and uses the open jrm-xsim template. Set the footer with
+`\setjrmcourse` and `\setjrmdocumentlabel`. The `listanote` box accepts
+paragraphs or an ordinary `itemize` list. Use `tip` for hints, `\cinline|...|`
+for C expressions, `ccode` for C blocks and `runexample` for console output.
+The optional argument to `ccode` takes minted options. For `runexample`
+it takes tcolorbox options such as `title={Teste 1}`.
+
+The student version omits answers and links to them. To include them, set
+`\toggletrue{showsolutions}` in the preamble and put `\printlistsolutions`
+after the final solution. The example uses a command-line flag for this.
+With minted 3 and latexminted on PATH, run from the repository root
+under restricted shell escape.
+
+```sh
+latexmk -lualatex examples/jrm-lista.tex
+latexmk -lualatex -jobname=answers -usepretex='\def\JRMIncludeSolutions{}' examples/jrm-lista.tex
+```
+
+For pdfLaTeX add `-8bit` to the engine command to preserve UTF-8 in
+XSIM verbatim files. Source Serif, Source Sans, Bera Mono and STIX Two
+are optional. Missing fonts can change line and page breaks.
 
 ## Write an exercise sheet
 

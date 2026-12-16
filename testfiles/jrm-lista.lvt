@@ -1,0 +1,12 @@
+\input regression-test.tex
+\documentclass{article}
+\usepackage{jrm-lista}
+\begin{document}
+\START
+\renewcommand{\printsolutions}{\TYPE{printed solutions}}
+\TYPE{student}
+\printlistsolutions
+\TYPE{teacher}
+\toggletrue{showsolutions}
+\printlistsolutions
+\END
